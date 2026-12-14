@@ -1,0 +1,3942 @@
+/* ===== Reset ===== */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* ===== Theme tokens =====
+ * Mapped to the desktop MoolaeventTheme (light, dark) pairs so the web portal and
+ * the desktop app read as the same product family. Light is the default; the
+ * ThemeProvider sets data-theme="dark" (or resolves "system") on <html>.
+ */
+:root,
+[data-theme="light"] {
+  --bg-shell: #f2f1ec;
+  --bg-sidebar: #efeee8;
+  --bg-main: #fafaf7;
+  --bg-panel: #f4f3ef;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #eceae2;
+  --bg-active: #e2e0d6;
+  --text-primary: #1a1a19;
+  --text-secondary: #6b6862;
+  --text-heading: #141413;
+  --accent: #c96442;
+  --accent-hover: #b5563a;
+  --accent-text: #ffffff;
+  --success: #2f855a;
+  --success-bg: rgba(47, 133, 90, 0.12);
+  --danger: #c0392b;
+  --danger-bg: rgba(192, 57, 43, 0.1);
+  --warning: #b7791f;
+  --warning-bg: rgba(183, 121, 31, 0.12);
+  --border: #e5e3dc;
+  --border-medium: #dad8d0;
+  --code-bg: #f6f5f0;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Times New Roman", serif;
+}
+
+[data-theme="dark"] {
+  --bg-shell: #161513;
+  --bg-sidebar: #1a1917;
+  --bg-main: #1f1e1d;
+  --bg-panel: #232220;
+  --bg-card: #26241f;
+  --bg-input: #1f1e1d;
+  --bg-hover: #2b2a26;
+  --bg-active: #34322e;
+  --text-primary: #eceae6;
+  --text-secondary: #a3a097;
+  --text-heading: #fafaf7;
+  --accent: #e8856b;
+  --accent-hover: #d9745a;
+  --accent-text: #211a16;
+  --success: #6fbf8b;
+  --success-bg: rgba(111, 191, 139, 0.16);
+  --danger: #ef6b5e;
+  --danger-bg: rgba(239, 107, 94, 0.16);
+  --warning: #f0c674;
+  --warning-bg: rgba(240, 198, 116, 0.16);
+  --border: #34322e;
+  --border-medium: #413e39;
+  --code-bg: #1a1917;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Times New Roman", serif;
+}
+
+/* ===== Faz mac-30: subscription banner + block notice ===== */
+.sub-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.sub-banner--warn {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+}
+.sub-banner--danger {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+.sub-banner-cta {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.sub-banner-cta:hover {
+  background: var(--accent-hover);
+}
+.sub-block {
+  border-left: 3px solid var(--danger);
+}
+.billing-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.billing-row:last-of-type {
+  border-bottom: none;
+}
+.billing-label {
+  color: var(--text-secondary);
+}
+.billing-overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ===== App shell ===== */
+.app {
+  display: flex;
+  flex-direction: column;
+  /* Faz 14.1: fixed viewport height so header + sidebar stay put and only the
+     inner panels (.main / .detail-panel / .nav) scroll. */
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-shell);
+}
+
+.app-body {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 220px;
+  flex: 0 0 220px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  padding: 32px;
+  min-width: 0;
+  background: var(--bg-main);
+  overflow: auto;
+}
+@media (max-width: 768px) { .main { padding: 16px; } }
+
+.page-title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+  color: var(--text-heading);
+}
+
+.page-sub {
+  margin: 0 0 24px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* Faz mac-37: clickable breadcrumb parent in the page title (e.g. "Filo / …"). */
+.page-title-parent {
+  color: var(--accent);
+  cursor: pointer;
+}
+.page-title-parent:hover {
+  text-decoration: underline;
+}
+.page-title-sep {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+/* faz-win-68 (#1/#13): PageHeader — breadcrumb başlık ("Site | Sayfa") + sağda actions (ViewToggle/Yeni). */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.page-header .page-title { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.page-header-actions { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; }
+.page-title-parent { display: inline-flex; align-items: center; gap: 2px; }
+
+/* ===== Header ===== */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 20px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-logo {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.brand {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-heading);
+  letter-spacing: 0.2px;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-spacer {
+  flex: 1;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Language flags — bordered group, matching the theme switch */
+.lang-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.lang-btn:hover {
+  opacity: 0.85;
+}
+
+.lang-btn.active {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+.lang-btn svg {
+  display: block;
+  width: 22px;
+  height: 16px;
+  border-radius: 2px;
+}
+
+/* Theme switch */
+.theme-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.theme-btn:hover {
+  color: var(--text-primary);
+}
+
+.theme-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Faz 30: always-available header sign-out, styled like a single theme button. */
+.header-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.header-logout:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+/* Language dropdown — active name + chevron, menu with check on active */
+.lang-dd {
+  position: relative;
+}
+
+.lang-dd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.lang-dd-btn:hover {
+  background: var(--bg-hover);
+}
+
+.lang-dd-menu {
+  position: absolute;
+  top: 38px;
+  right: 0;
+  min-width: 160px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  z-index: 50;
+}
+
+.lang-dd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.lang-dd-item:hover {
+  background: var(--bg-hover);
+}
+
+.lang-dd-check {
+  color: var(--accent);
+}
+
+/* Avatar + menu */
+.avatar-wrap {
+  position: relative;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+}
+
+.avatar-menu {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  min-width: 200px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  z-index: 50;
+}
+
+.avatar-menu-name {
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.avatar-menu-role {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: capitalize;
+  margin-top: 2px;
+  margin-bottom: 10px;
+}
+
+/* ===== Sidebar nav ===== */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* Faz 14.1: scroll the menu inside the sidebar when it overflows; the user
+     card (.nav-user) stays pinned below as a flex sibling. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.nav-group { margin-top: 2px; }
+.nav-group + .nav-group { border-top: 1px solid var(--border); padding-top: 2px; }
+/* faz-win-69: accordion grup başlığı (artık <button>). Tıkla → aç/kapa. */
+.nav-group-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  padding: 9px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+.nav-group-label:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-group-label.active { color: var(--accent); }
+.nav-group-label > svg:first-child { flex: 0 0 16px; }
+.nav-caret { flex: 0 0 13px; opacity: 0.6; transition: transform 0.15s ease; }
+.nav-group.open .nav-caret { transform: rotate(180deg); }
+.nav-group-items { display: flex; flex-direction: column; gap: 2px; padding-bottom: 4px; }
+/* faz-win-69: collapsed (64px) icon-rail + flyout */
+.nav-rail-group { position: relative; }
+.nav-rail-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 40px; border: none; background: transparent;
+  color: var(--text-secondary); border-radius: 8px; cursor: pointer;
+}
+.nav-rail-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-rail-group.active .nav-rail-btn { color: var(--accent); }
+/* faz-win-72: daraltılmış sidebar, üzerine gelince/ikona tıklayınca TAM genişler (effectiveCollapsed
+   class'ı kalkar → .sidebar 220px; mevcut width transition yumuşatır), mouse çekilince daralır.
+   Flyout kaldırıldı; genişleyince normal accordion görünür. */
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+}
+
+.nav-link svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+.nav-link:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.nav-link.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Faz mac-45: camp-scoped menu shown while no camp is claimed yet — greyed and
+   non-interactive (rendered as a <span>, not a <Link>). No pointer-events:none so
+   the "add a camp first" title tooltip still appears on hover. */
+.nav-link--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.nav-link--disabled:hover {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+/* Sidebar bottom user card (avatar + name + role + logout) — Faz 14.1: pinned
+   below the scrollable .nav (flex: 0 0 auto), no longer relies on margin-top. */
+.nav-user {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px 4px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.nav-user-info {
+  flex: 1;
+  min-width: 0;
+  /* Faz 28: stack name over role (was inline → role sat next to the name). */
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-user-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-user-role {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: capitalize;
+}
+
+.nav-user-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-user-logout:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* ===== Cards / Metrics ===== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 16px;
+  color: var(--text-heading);
+}
+
+/* Faz 20: Settings page tabs (mirrors the desktop tabbed Settings screen). */
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+}
+
+.settings-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.settings-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.metric-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-heading);
+  line-height: 1.1;
+}
+
+.metric-label {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--bg-active);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+/* Faz mac-45: dashboard "add your first camp" onboarding card. */
+.no-camp-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* Faz mac-45: header quick link to add the first camp (owner, no camp yet). */
+.header-add-camp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.header-add-camp:hover {
+  background: var(--accent-hover);
+}
+
+.btn.secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.btn.secondary:hover {
+  background: var(--bg-hover);
+}
+
+.btn.danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== Forms ===== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Two cards (Misafir Kimliği / Kayıt Detayları) side by side, stacking on narrow. */
+.form-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* Aligned 2-column field grid inside a card (top-aligned, consistent gaps). */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 560px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin-bottom: 12px;
+}
+
+.form-row .field {
+  margin-bottom: 0;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ===== Tables ===== */
+/* ===== Toast + confirm modal (Faz 12.3) ===== */
+.toast-stack {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1000;
+  max-width: min(360px, calc(100vw - 32px));
+}
+
+.toast {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--text-secondary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  animation: toast-in 0.18s ease;
+}
+
+.toast-success {
+  border-left-color: var(--success);
+}
+.toast-error {
+  border-left-color: var(--danger);
+}
+.toast-info {
+  border-left-color: var(--accent);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1400;
+  padding: 16px;
+}
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+}
+
+.modal-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--text-heading);
+}
+
+.modal-message {
+  margin: 0 0 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ===== Faz win-90 (EP-00): paylaşılan Modal primitive (components/Modal.tsx).
+   .modal-overlay + .modal tabanını yeniden kullanır; başlık+kapat header'ı, kaydırılabilir
+   gövde ve boyut ön-ayarları ekler. Onay modalı (.modal, boyut sınıfsız) etkilenmez. ===== */
+.modal-sm,
+.modal-md,
+.modal-lg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, 760px);
+}
+.modal-sm { max-width: 380px; }
+.modal-md { max-width: 520px; }
+.modal-lg { max-width: 760px; }
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.modal-header .modal-title {
+  margin: 0;
+}
+
+.modal-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.modal-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-heading);
+}
+.modal-close-floating {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  min-height: 0;
+}
+
+/* Header/footer kaydırma sırasında sabit kalır; yalnız gövde kayar. */
+.modal-footer {
+  margin-top: 18px;
+}
+
+/* ===== Capture modal (Faz mac-39: 2-step ID capture, desktop CaptureWizard
+   parity). Reuses .modal-overlay; the dialog is wider + vertically stacked. ===== */
+.capture-modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+}
+
+.capture-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.capture-step {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.capture-body {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 260px;
+  text-align: center;
+}
+
+.capture-icon {
+  color: var(--text-secondary);
+}
+
+.capture-instruction {
+  color: var(--text-secondary);
+  max-width: 460px;
+  line-height: 1.45;
+  font-size: 14px;
+  margin: 0;
+}
+
+.capture-status {
+  color: var(--danger);
+  font-size: 13px;
+  min-height: 18px;
+  margin: 0;
+}
+
+.capture-ok {
+  color: var(--success);
+  font-weight: 700;
+  margin: 0;
+}
+
+.capture-thumb {
+  width: 100%;
+  max-width: 360px;
+  max-height: 240px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #000;
+}
+
+.capture-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .capture-modal {
+    max-width: 100%;
+  }
+  .capture-thumb {
+    max-width: 100%;
+  }
+}
+
+/* ===== Fiş görseli: tıklanabilir thumb + lightbox (Faz mac-50) ===== */
+.capture-thumb-btn {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 8px;
+  line-height: 0;
+}
+.capture-thumb-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.capture-pdf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+  height: 160px;
+  color: var(--text-secondary);
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: drawer-fade 0.18s ease;
+}
+.lightbox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 92vw;
+  max-height: 92vh;
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.lightbox-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sidebar);
+}
+.lightbox-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+.lightbox-imgwrap {
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #000;
+}
+.lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92vh - 60px);
+  object-fit: contain;
+  transform-origin: center center;
+  transition: transform 0.12s ease;
+}
+.lightbox-pdf {
+  width: 86vw;
+  max-width: 980px;
+  height: calc(92vh - 60px);
+  border: 0;
+  background: #fff;
+}
+
+/* ===== Satır kalemleri (Faz mac-57, B5) ===== */
+.line-items {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--bg-sidebar);
+}
+.line-items > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.line-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.line-items-table td {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+/* ===== Help / Guide (Faz 12.9) ===== */
+.guide {
+  max-width: 820px;
+}
+
+.guide-section {
+  margin-bottom: 32px;
+}
+
+.guide-h2 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-p {
+  margin: 0 0 12px;
+  color: var(--text-primary);
+  line-height: 1.65;
+}
+
+.guide-steps {
+  margin: 0 0 16px;
+  padding-left: 22px;
+  color: var(--text-primary);
+  line-height: 1.7;
+}
+
+.guide-steps li {
+  margin-bottom: 6px;
+}
+
+.code-block {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 12px 0 16px;
+  background: var(--code-bg);
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.code-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.code-copy:hover {
+  color: var(--text-primary);
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+}
+
+.code-block code {
+  font-family: ui-monospace, Menlo, Monaco, "Courier New", monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  white-space: pre;
+}
+
+/* ===== Search bar + summary chips (Faz 12.5/12.6) ===== */
+.search-bar {
+  position: relative;
+  margin-bottom: 16px;
+  max-width: 360px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px 0 36px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Faz mac-37: compact list toolbar — filter dropdown to the LEFT of the search. */
+.list-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.list-toolbar .search-bar {
+  margin-bottom: 0;
+  flex: 1 1 220px;
+}
+.list-toolbar-filter .select {
+  width: auto;
+  min-width: 150px;
+  max-width: 220px;
+}
+/* Faz mac-38: actions (e.g. a "New" button) pushed to the right of the toolbar. */
+.list-toolbar-right {
+  margin-left: auto;
+}
+
+.summary-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 108px;
+}
+
+.summary-chip-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.summary-chip-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+}
+
+/* Responsive table wrapper — keeps wide tables inside their container
+ * (horizontal scroll) instead of spilling out of the page. */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.table tr.clickable {
+  cursor: pointer;
+}
+
+.table tr.clickable:hover td {
+  background: var(--bg-hover);
+}
+
+.table tr.selected td {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.badge.ok {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.badge.bad {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Faz mac-38: "review" validity badge (amber). */
+.badge.warn {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+/* Faz mac-38: receipt filter bar (date range + selects) above the pending table. */
+.receipt-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.receipt-filters .input,
+.receipt-filters .select {
+  width: auto;
+  min-width: 120px;
+}
+
+.empty {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 32px 16px;
+}
+
+.row-link {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.row-link:hover {
+  text-decoration: underline;
+}
+
+/* ===== Status ===== */
+.status-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.status-dot.on {
+  background: var(--success);
+}
+
+.status-dot.off {
+  background: var(--danger);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+/* ===== Scan: source cards + two-column layout ===== */
+.scan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .scan-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.source-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .source-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.source-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.source-card:hover {
+  background: var(--bg-hover);
+}
+
+.source-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.source-card.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.source-icon {
+  color: var(--accent);
+}
+
+.source-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.source-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ===== Detail drawer (Faz 16.1: slides in from the right on demand) ===== */
+.detail-drawer {
+  position: fixed;
+  top: 56px;            /* below the header */
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  max-width: 90vw;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  padding: 18px;
+  overflow: auto;
+  /* Faz mac-96: above the settings modal (z 1200) so the Users add/edit drawer,
+     opened from the modal's Kullanıcılar tab, slides over it. */
+  z-index: 1300;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.12);
+}
+.detail-drawer.open {
+  transform: translateX(0);
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 56px 0 0 0;
+  background: rgba(0, 0, 0, 0.25);
+  z-index: 1290;
+  animation: drawer-fade 0.2s ease;
+}
+@keyframes drawer-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.drawer-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.drawer-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-heading);
+}
+.drawer-body {
+  padding-top: 8px;
+}
+
+/* Faz 16.1: Guide keeps a persistent right-column TOC (not the drawer). */
+.guide-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 28px;
+  align-items: start;
+}
+.guide-toc-aside {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+@media (max-width: 900px) {
+  .guide-cols { grid-template-columns: 1fr; }
+  .guide-toc-aside { display: none; }
+}
+
+.detail-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin: 0 0 14px;
+}
+
+.detail-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+  margin: 16px 0 8px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex: 0 0 auto;
+}
+
+.detail-value {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* Faz 25: per-field OCR confidence dot — green = MRZ check-digit validated
+   (trusted), amber = visual OCR (review), red = low confidence. */
+.field-conf {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.field-conf--high { background: #2f855a; }
+.field-conf--mid { background: #b7791f; }
+.field-conf--low { background: #c0392b; }
+
+.detail-empty {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Record detail: two-column identity/details grid + success banner */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.success-banner {
+  background: var(--success-bg);
+  border: 1px solid var(--success);
+  color: var(--success);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.detail-raw {
+  margin-top: 8px;
+  max-height: 160px;
+  overflow: auto;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+/* ===== Login ===== */
+.login-wrap {
+  display: flex;
+  min-height: 100vh;
+}
+
+.login-aside {
+  flex: 0 0 42%;
+  max-width: 520px;
+  background: linear-gradient(160deg, #14361f 0%, #0f2a3a 60%, #0d0d0d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.login-aside-inner {
+  text-align: center;
+  color: #e6edf3;
+  max-width: 320px;
+}
+
+.login-logo {
+  font-size: 64px;
+  line-height: 1;
+}
+
+.login-brand {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  margin-top: 12px;
+}
+
+.login-tagline {
+  margin-top: 6px;
+  font-size: 15px;
+  color: #9fb4c2;
+  font-weight: 600;
+}
+
+/* Faz mac-54: auth secondary links (forgot password / back to login). */
+.login-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.login-link:hover { text-decoration: underline; }
+.login-links { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.login-links .login-link { margin-top: 16px; }
+
+/* Faz mac-55: self-service account screen */
+.account { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; max-width: 760px; }
+.account-card { padding: 22px; }
+.account-h { font-size: 16px; color: var(--text-heading); margin: 0 0 16px; }
+.account-help { font-size: 12px; color: var(--text-secondary); margin: 6px 0 0; }
+.account-card .btn { margin-top: 4px; }
+.acct-ok { font-size: 13px; color: var(--success); background: var(--success-bg); border-radius: 7px; padding: 8px 11px; margin-bottom: 12px; }
+.acct-err { font-size: 13px; color: var(--danger); background: var(--danger-bg); border-radius: 7px; padding: 8px 11px; margin-bottom: 12px; }
+
+/* Faz mac-56: 404 / 500 error pages */
+.err-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg-main); }
+.err-card { text-align: center; max-width: 440px; }
+.err-code { font-size: 56px; font-weight: 800; color: var(--accent); line-height: 1; margin: 18px 0 4px; }
+.err-title { font-family: var(--font-serif); font-size: 26px; color: var(--text-heading); margin: 0 0 10px; }
+.err-sub { font-size: 15px; color: var(--text-secondary); margin: 0 0 22px; line-height: 1.6; }
+.err-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.login-aside-note {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #8b98a5;
+  line-height: 1.6;
+}
+
+.login-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: var(--bg-main);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-heading);
+}
+
+.login-sub {
+  margin: -8px 0 4px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.login-submit {
+  margin-top: 4px;
+  width: 100%;
+  padding: 12px 16px;
+}
+
+.login-error {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.login-info {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .login-aside {
+    display: none;
+  }
+}
+
+/* ===== Form: select, validation, datepicker ===== */
+.select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.input-invalid,
+.select.input-invalid {
+  border-color: var(--danger);
+}
+
+.field-error {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.form-banner {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.datepicker {
+  position: relative;
+  width: 100%;
+}
+
+.datepicker-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.datepicker-trigger svg {
+  color: var(--text-secondary);
+  flex: 0 0 auto;
+}
+
+.datepicker-pop {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 256px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.datepicker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.datepicker-head button {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.datepicker-head button:hover {
+  background: var(--bg-hover);
+}
+
+.datepicker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.datepicker-wd {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 4px 0;
+}
+
+.datepicker-day {
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.datepicker-day:hover {
+  background: var(--bg-hover);
+}
+
+.datepicker-day.sel {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.datepicker-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.datepicker-foot button {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.datepicker-foot button:hover {
+  background: var(--bg-hover);
+}
+
+/* Faz 13.6: Diagnostics stat grid */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { background: var(--surface-2, rgba(127,127,127,.06)); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.stat-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.stat-value { font-size: 20px; font-weight: 600; }
+
+/* Faz 14.2: scan result — form + extracted-data detail inline (no right panel) */
+.scan-result-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+.scan-detail {
+  position: sticky;
+  top: 0;
+}
+@media (max-width: 1100px) {
+  .scan-result-cols { grid-template-columns: 1fr; }
+}
+
+/* Faz 14.5: guide section anchors get breathing room under scroll-into-view */
+.guide-section { scroll-margin-top: 8px; }
+
+/* Faz 14.5: guide right-panel table of contents */
+.guide-toc { display: flex; flex-direction: column; gap: 2px; }
+.guide-toc-link {
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.guide-toc-link:hover { background: var(--bg-hover); color: var(--text-heading); }
+
+/* Faz 15.1: camp switcher next to the brand */
+.header-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+  margin: 0 6px;
+  flex: 0 0 auto;
+}
+.camp-dd .lang-dd-menu { right: auto; left: 0; }
+
+/* TopluYaşam — header aktif-site seçici (logo | site ▾ menü: arama + liste + check). */
+.brand-sep { color: var(--border); font-size: 20px; opacity: 0.7; flex: 0 0 auto; }
+.site-dd { position: relative; flex: 0 0 auto; }
+.site-dd .lang-dd-menu { right: auto; left: 0; min-width: 260px; max-height: 380px; overflow-y: auto; }
+.site-dd-search { width: 100%; margin-bottom: 6px; }
+
+/* faz-win-67: paylaşılan aranabilir select (SearchableSelect) — native <select> yerine uzun listelerde. */
+.ss { position: relative; display: inline-block; }
+.ss-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; cursor: pointer; }
+.ss-trigger:disabled { opacity: 0.6; cursor: not-allowed; }
+.ss-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss .lang-dd-menu.ss-menu { right: auto; left: 0; width: 100%; min-width: 220px; max-height: 300px; overflow-y: auto; }
+
+/* Faz 16.2: skeleton loading placeholders */
+.skeleton {
+  display: block;
+  background: linear-gradient(90deg, var(--bg-hover) 25%, var(--bg-card) 37%, var(--bg-hover) 63%);
+  background-size: 400% 100%;
+  animation: sk-shimmer 1.4s ease infinite;
+  border-radius: 6px;
+}
+@keyframes sk-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+.sk-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.sk-row > .skeleton { flex: 1; }
+.sk-head { background: var(--bg-hover); border-radius: 8px 8px 0 0; }
+
+/* Faz 17.3: header camp switcher — title-styled selector + searchable dropdown */
+.camp-dd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-heading);
+  padding: 2px 4px;
+  border-radius: 8px;
+}
+.camp-dd-btn:hover { background: var(--bg-hover); }
+.camp-dd-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.camp-dd-search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input, var(--bg-card));
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+}
+.camp-dd-search:focus { border-color: var(--accent); }
+.camp-dd-list { max-height: 260px; overflow-y: auto; }
+
+/* Faz 17.5: dashboard status metric (text instead of a big number) */
+.metric-status { font-size: 20px; line-height: 1.2; }
+
+/* ===== Faz 27 ===== */
+
+/* Header camp switcher: camp name + the camp's desktop online/offline status. */
+.camp-dd-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  min-width: 0;
+}
+.camp-dd-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 1px;
+}
+.camp-dd-status::before {
+  content: "\25CF"; /* ● */
+  font-size: 9px;
+}
+.camp-dd-status.on { color: var(--success); }
+.camp-dd-status.off { color: var(--danger); }
+
+/* Sidebar bottom avatar → upward popup menu (theme / language / system / help). */
+.nav-user-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+.nav-user-trigger {
+  width: 100%;
+  font: inherit;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+}
+.nav-user-trigger:hover { background: var(--bg-hover); }
+
+.navmenu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 220px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  z-index: 60;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.navmenu-header {
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.navmenu-name {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.navmenu-role {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: capitalize;
+}
+.navmenu-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted, var(--text-secondary));
+  padding: 8px 8px 3px;
+}
+.navmenu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+.navmenu-item:hover { background: var(--bg-hover); }
+/* Faz mac-45: camp-scoped avatar-menu entry disabled while no camp is claimed. */
+.navmenu-item--disabled { opacity: 0.45; cursor: not-allowed; }
+.navmenu-item--disabled:hover { background: transparent; }
+.navmenu-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 6px 0;
+}
+.navmenu-logout:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Settings modal — centered dialog with a LEFT vertical tab rail (Claude-style). */
+.settings-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 24px;
+}
+.settings-modal {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  width: 100%;
+  max-width: 880px;
+  max-height: 86vh;
+  overflow: hidden;
+}
+.settings-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.settings-modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+.settings-modal-grid {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  max-height: 86vh;
+}
+.settings-modal-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 12px;
+  border-right: 1px solid var(--border);
+  background: var(--bg-sidebar);
+  overflow-y: auto;
+}
+.settings-modal-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-heading);
+  padding: 0 8px 12px;
+}
+.settings-modal-tab {
+  appearance: none;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.settings-modal-tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+.settings-modal-tab.active { background: var(--accent); color: var(--accent-text); }
+.settings-modal-tabwrap { display: contents; }
+.settings-modal-tab { width: 100%; }
+.settings-modal-group {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+  color: var(--text-secondary); padding: 12px 10px 4px;
+}
+/* Faz mac-98: inline "where do I get this?" guide link next to a credential field. */
+.int-help { font-size: 12px; font-weight: 500; margin-left: 8px; display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
+.settings-modal-main {
+  padding: 44px 24px 24px;
+  overflow-y: auto;
+  max-height: 86vh;
+}
+.settings-modal-main .card {
+  margin-bottom: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+/* Faz mac-106: inside the modal, account/integration content is a single column
+   (the 2-col auto-fit grid made the intro + cards sit side-by-side awkwardly). */
+.settings-modal-main .account { grid-template-columns: 1fr; max-width: none; }
+
+@media (max-width: 640px) {
+  .settings-modal-grid { grid-template-columns: 1fr; }
+  .settings-modal-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .settings-modal-title { width: 100%; }
+  /* Faz mac-96: in the narrow horizontal tab row, tabs flow side-by-side (not full-width). */
+  .settings-modal-tab { width: auto; }
+}
+
+/* Collapsible + responsive sidebar (Faz 27, Claude-style icon rail). */
+.sidebar {
+  transition: width 0.18s ease, flex-basis 0.18s ease, padding 0.18s ease;
+}
+.sidebar-toggle {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.sidebar-toggle:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.sidebar--collapsed {
+  width: 64px;
+  flex: 0 0 64px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.sidebar--collapsed .sidebar-toggle { align-self: center; }
+.sidebar--collapsed .nav-link {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+.sidebar--collapsed .nav-link > span { display: none; }
+.sidebar--collapsed .nav-group-label { display: none; }
+.sidebar--collapsed .nav-user-info { display: none; }
+.sidebar--collapsed .nav-user-trigger {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Dashboard enrichment (Faz 27): two-column sections, dependency-free charts. */
+.dash-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 900px) {
+  .dash-2col { grid-template-columns: 1fr; }
+}
+
+/* Vertical bar chart (check-ins per day). */
+.barchart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 160px;
+  padding-top: 8px;
+}
+.barchart-col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.barchart-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.barchart-bar {
+  width: 70%;
+  max-width: 26px;
+  min-height: 2px;
+  background: var(--accent);
+  border-radius: 4px 4px 0 0;
+}
+.barchart-val { font-size: 10px; color: var(--text-muted, var(--text-secondary)); margin-bottom: 2px; }
+.barchart-label { font-size: 10px; color: var(--text-secondary); margin-top: 4px; white-space: nowrap; }
+
+/* Horizontal distribution list (document types). */
+.hbarlist { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.hbarlist-row { display: flex; align-items: center; gap: 10px; }
+.hbarlist-label {
+  flex: 0 0 120px;
+  font-size: 12px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hbarlist-track {
+  flex: 1;
+  height: 10px;
+  background: var(--bg-hover);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.hbarlist-fill { height: 100%; background: var(--accent); border-radius: 999px; min-width: 2px; }
+.hbarlist-count { flex: 0 0 auto; font-size: 12px; font-weight: 600; color: var(--text-secondary); min-width: 24px; text-align: right; }
+
+/* Compact dashboard tables (recent scans / customers). */
+.dash-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dash-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted, var(--text-secondary));
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.dash-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+.dash-table tr:last-child td { border-bottom: none; }
+
+/* Themed checkbox (Faz 27) — replaces the raw native box on Roles/Settings. */
+.form-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-input, var(--bg-card));
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.form-checkbox:hover { border-color: var(--accent); }
+.form-checkbox:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.form-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--accent-text, #fff);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.form-checkbox:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.form-checkbox:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Scan two-sided upload — desktop-parity info cards (Faz 27). */
+.upload-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .upload-cards { grid-template-columns: 1fr; }
+}
+.upload-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-input);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.upload-card.ready { border-color: var(--accent); }
+.upload-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.upload-card-title { font-weight: 700; font-size: 14px; color: var(--text-primary); }
+.upload-card-badge { font-size: 11px; color: var(--text-secondary); }
+.upload-card-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  font-size: 13px;
+}
+.upload-card-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+.upload-card-actions { display: flex; align-items: center; gap: 8px; }
+.btn.ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 0 10px;
+}
+.btn.ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* ===== Marketing / landing (Faz mac-52) ===== */
+.mk { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-main); }
+.mk main { flex: 1; }
+.mk-btn-lg { height: 44px; padding: 0 22px; font-size: 15px; }
+
+/* header */
+.mk-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg-main) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.mk-header-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 20px; }
+.mk-brand { display: flex; align-items: center; gap: 9px; }
+.mk-brand-name { font-size: 19px; font-weight: 800; color: var(--text-heading); letter-spacing: 0.2px; }
+.mk-nav { display: flex; gap: 22px; margin-left: 14px; }
+.mk-nav-link { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.mk-nav-link:hover { color: var(--text-primary); }
+.mk-header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.mk-lang-menu { max-height: 320px; overflow-y: auto; }
+.mk-burger { display: none; background: transparent; border: none; color: var(--text-primary); cursor: pointer; padding: 6px; }
+.mk-mobile-menu { display: none; }
+
+/* hero */
+.mk-hero { padding: 72px 24px 56px; text-align: center; background:
+  radial-gradient(900px 360px at 50% -120px, color-mix(in srgb, var(--accent) 16%, transparent), transparent); }
+.mk-hero-inner { max-width: 780px; margin: 0 auto; }
+.mk-badge { display: inline-block; font-size: 12.5px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 999px; padding: 5px 13px; margin-bottom: 18px; }
+.mk-hero-title { font-family: var(--font-serif); font-size: clamp(30px, 5vw, 48px); line-height: 1.1; color: var(--text-heading); margin: 0 0 16px; letter-spacing: -0.3px; }
+.mk-hero-sub { font-size: 17px; line-height: 1.6; color: var(--text-secondary); max-width: 620px; margin: 0 auto 26px; }
+.mk-hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.mk-trust { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+.mk-trust-item { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.mk-trust-item svg { color: var(--accent); }
+
+/* sections */
+/* Faz mac-169: LCV/RSVP bare shell — pazarlama header/footer'ı yok; formu sayfada ortalar. */
+.rsvp-shell { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--bg-main); }
+.rsvp-shell .mk-section { padding: 0; width: 100%; }
+.mk-section { max-width: 1120px; margin: 0 auto; padding: 56px 24px; }
+.mk-section-head { text-align: center; max-width: 640px; margin: 0 auto 36px; }
+.mk-section-head h2 { font-family: var(--font-serif); font-size: clamp(24px, 3.5vw, 34px); color: var(--text-heading); margin: 0 0 10px; }
+.mk-section-head p { font-size: 16px; color: var(--text-secondary); margin: 0; }
+
+/* features */
+.mk-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.mk-feature { padding: 24px; }
+.mk-feature-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 11px; background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); margin-bottom: 14px; }
+.mk-feature h3 { font-size: 16px; color: var(--text-heading); margin: 0 0 7px; }
+.mk-feature p { font-size: 14px; color: var(--text-secondary); margin: 0; line-height: 1.55; }
+
+/* how */
+.mk-how-wrap { background: var(--bg-panel); max-width: none; }
+.mk-how { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.mk-step { text-align: center; position: relative; padding: 8px 12px; }
+.mk-step-icon { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border); color: var(--accent); }
+.mk-step-n { position: absolute; top: 0; left: 50%; transform: translateX(20px); width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.mk-step h3 { font-size: 17px; color: var(--text-heading); margin: 14px 0 7px; }
+.mk-step p { font-size: 14px; color: var(--text-secondary); margin: 0; }
+
+/* pricing */
+.mk-price-toggle { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; margin: 0 auto 30px; }
+.mk-price-toggle { display: flex; width: fit-content; }
+.mk-price-toggle button { border: none; background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 7px; cursor: pointer; }
+.mk-price-toggle button.active { background: var(--bg-card); color: var(--text-heading); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.mk-save { color: var(--success); font-weight: 700; font-size: 12px; }
+.mk-pricing { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start; }
+.mk-tier { padding: 24px 20px; position: relative; display: flex; flex-direction: column; }
+.mk-tier.popular { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.mk-tier-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-text); font-size: 11px; font-weight: 800; padding: 3px 11px; border-radius: 999px; white-space: nowrap; }
+.mk-tier-name { font-size: 17px; color: var(--text-heading); margin: 0 0 8px; }
+.mk-tier-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px; }
+.mk-tier-amount { font-size: 30px; font-weight: 800; color: var(--text-heading); }
+.mk-tier-period { font-size: 13px; color: var(--text-secondary); }
+/* faz-win-84 (#7): hibrit daire-başı + komisyonsuz rozeti */
+.mk-tier-units { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 8px; }
+.mk-tier-commission { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--success); margin-bottom: 14px; }
+.mk-tier-commission svg { flex-shrink: 0; }
+.mk-commission-badge { display: inline-flex; align-items: center; gap: 8px; margin: 10px auto 0; padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); font-size: 13px; font-weight: 600; max-width: 640px; }
+.mk-commission-badge svg { flex-shrink: 0; }
+.mk-tier-feats { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+.mk-tier-feats li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; color: var(--text-primary); }
+.mk-tier-feats svg { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+.mk-tier-cta { width: 100%; }
+.mk-perscan { text-align: center; font-size: 14px; color: var(--text-secondary); margin: 26px auto 0; max-width: 560px; }
+
+/* faq */
+.mk-faq-wrap { max-width: 760px; }
+.mk-faq { display: flex; flex-direction: column; gap: 10px; }
+.mk-faq-item { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); overflow: hidden; }
+.mk-faq-q { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: transparent; border: none; cursor: pointer; padding: 16px 18px; font-size: 15px; font-weight: 600; color: var(--text-heading); text-align: left; }
+.mk-faq-q svg { transition: transform 0.15s; color: var(--text-secondary); flex-shrink: 0; }
+.mk-faq-item.open .mk-faq-q svg { transform: rotate(180deg); }
+.mk-faq-a { margin: 0; padding: 0 18px 16px; font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+/* final cta */
+.mk-final { text-align: center; padding: 64px 24px; background:
+  radial-gradient(700px 280px at 50% 120%, color-mix(in srgb, var(--accent) 14%, transparent), transparent); }
+.mk-final h2 { font-family: var(--font-serif); font-size: clamp(24px, 4vw, 34px); color: var(--text-heading); margin: 0 0 10px; }
+.mk-final p { font-size: 16px; color: var(--text-secondary); margin: 0 0 24px; }
+
+/* footer */
+.mk-footer { background: var(--bg-sidebar); border-top: 1px solid var(--border); }
+.mk-footer-inner { max-width: 1120px; margin: 0 auto; padding: 44px 24px 28px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 28px; }
+.mk-footer-tagline { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; margin: 12px 0 0; max-width: 300px; }
+.mk-footer-col h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-secondary); margin: 0 0 12px; }
+.mk-footer-col a { display: block; font-size: 14px; color: var(--text-primary); margin-bottom: 9px; }
+.mk-footer-col a:hover { color: var(--accent); }
+.mk-footer-bottom { max-width: 1120px; margin: 0 auto; padding: 16px 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); }
+
+/* responsive */
+@media (max-width: 860px) {
+  .mk-nav { display: none; }
+  .mk-login, .mk-cta-quote { display: none; }
+  .mk-burger { display: inline-flex; }
+  .mk-mobile-menu { display: flex; flex-direction: column; gap: 14px; padding: 16px 24px 20px; border-top: 1px solid var(--border); background: var(--bg-main); }
+  .mk-features, .mk-how, .mk-pricing { grid-template-columns: 1fr; }
+  .mk-footer-inner { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 861px) and (max-width: 1040px) {
+  .mk-features { grid-template-columns: repeat(2, 1fr); }
+  .mk-pricing { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ===== Offer / legal pages (Faz mac-53) ===== */
+.mk-hero-sm { padding: 56px 24px 32px; }
+.mk-offer { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.mk-offer-card { padding: 24px 20px; display: flex; flex-direction: column; }
+.mk-offer-from { font-size: 12px; color: var(--text-secondary); font-weight: 600; margin-right: 4px; }
+.mk-offer-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin: 0 0 14px; }
+.mk-contact { padding: 28px; text-align: center; max-width: 560px; margin: 0 auto; }
+.mk-contact h3 { font-family: var(--font-serif); font-size: 22px; color: var(--text-heading); margin: 0 0 8px; }
+.mk-contact p { font-size: 14px; color: var(--text-secondary); margin: 0 0 18px; }
+.mk-contact-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.mk-contact-actions .btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 18px; }
+.mk-legal-section { max-width: 720px; }
+.mk-legal-section h1 { font-family: var(--font-serif); font-size: clamp(26px, 4vw, 36px); color: var(--text-heading); margin: 0 0 16px; }
+.mk-legal-text { font-size: 15px; color: var(--text-secondary); line-height: 1.7; }
+.mk-legal-note { font-size: 13px; color: var(--text-secondary); background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 16px 0 28px; }
+
+/* ===== Marketing animation primitives (Faz mac-58) ===== */
+/* Scroll reveal — visible by default (SSR/no-JS/reduced-motion); the hidden state
+   is armed only once JS runs (see Reveal.tsx). Below-the-fold use only. */
+.mk-reveal { opacity: 1; }
+.mk-reveal[data-reveal="armed"] { opacity: 0; transform: translateY(26px); }
+.mk-reveal[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity .6s ease, transform .6s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Hero gradient orbs — autonomous float, accent-tinted (works in both themes) */
+@keyframes mk-orb-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(26px, -22px) scale(1.12); }
+}
+.mk-orbs { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.mk-orb {
+  position: absolute; border-radius: 50%; filter: blur(64px); opacity: 0.7;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%);
+}
+.mk-orb-1 { width: 340px; height: 340px; left: 6%;  top: 4%;    animation: mk-orb-float 9s ease-in-out infinite; }
+.mk-orb-2 { width: 260px; height: 260px; right: 8%; top: 18%;   animation: mk-orb-float 12s ease-in-out infinite reverse; }
+.mk-orb-3 { width: 200px; height: 200px; left: 40%; bottom: 0;  animation: mk-orb-float 11s ease-in-out infinite; }
+
+/* Hero rotating word */
+@keyframes mk-word-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.mk-word {
+  display: inline-block; animation: mk-word-in .42s ease;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Marquee track (compliance chips strip) */
+@keyframes mk-marquee { to { transform: translateX(-50%); } }
+.mk-marquee { overflow: hidden; position: relative; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.mk-marquee-track { display: flex; width: max-content; gap: 14px; animation: mk-marquee 32s linear infinite; }
+.mk-marquee:hover .mk-marquee-track { animation-play-state: paused; }
+
+/* Hover lift (feature / trust cards) */
+.mk-feature, .mk-trust-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.mk-feature:hover, .mk-trust-card:hover {
+  transform: translateY(-4px); border-color: var(--accent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* Product screenshot in a browser frame (dual light/dark, theme-swapped via CSS) */
+.mk-shot {
+  border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  background: var(--bg-card); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+  max-width: 920px; margin: 0 auto;
+}
+.mk-browser-bar { display: flex; align-items: center; gap: 12px; padding: 9px 14px; background: var(--bg-panel); border-bottom: 1px solid var(--border); }
+.mk-browser-dots { display: flex; gap: 6px; }
+.mk-browser-dots .mk-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-medium); }
+.mk-browser-url { font-size: 12px; color: var(--text-secondary); background: var(--bg-main); border-radius: 6px; padding: 3px 12px; }
+.mk-shot-imgs { position: relative; }
+.mk-shot-imgs img { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 800; background: var(--bg-panel); }
+html[data-theme="dark"]  .mk-shot-light { display: none; }
+html[data-theme="light"] .mk-shot-dark  { display: none; }
+
+/* Reduced-motion: disable every marketing animation (JS-side also short-circuits) */
+@media (prefers-reduced-motion: reduce) {
+  .mk-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .mk-orb, .mk-marquee-track, .mk-word { animation: none !important; }
+}
+/* Mobile: drop heavy blur orbs for performance */
+@media (max-width: 860px) { .mk-orb { display: none; } }
+
+/* ===== Landing redesign sections (Faz mac-59) ===== */
+/* Hero needs to contain the orbs + stack content above them */
+.mk-hero { position: relative; overflow: hidden; }
+.mk-hero-inner { position: relative; z-index: 1; }
+.mk-hero-lg { padding: 84px 24px 0; }
+.mk-hero-shot { position: relative; z-index: 1; margin: 44px auto 0; padding: 0 24px 8px; transform: translateY(40px); }
+
+/* Stats */
+.mk-stats-wrap { max-width: 1120px; margin: 0 auto; padding: 64px 24px 24px; }
+.mk-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.mk-stat { text-align: center; padding: 18px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
+.mk-stat-num { font-family: var(--font-serif); font-size: 32px; font-weight: 800; color: var(--accent); line-height: 1; }
+.mk-stat-label { font-size: 13px; color: var(--text-secondary); margin-top: 8px; }
+
+/* Compliance marquee */
+.mk-compliance { max-width: 1120px; margin: 0 auto; padding: 20px 0 8px; }
+.mk-compliance-label { text-align: center; font-size: 12.5px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 16px; }
+.mk-chip { flex-shrink: 0; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; white-space: nowrap; }
+
+/* TopluYaşam değer önerisi + güven/uyum (KVKK) rozetleri */
+.mk-why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+.mk-why-copy h2 { font-family: var(--font-serif); font-size: clamp(24px, 3.5vw, 32px); color: var(--text-heading); margin: 0 0 16px; }
+.mk-quote { margin: 0 0 12px; padding-left: 16px; border-left: 3px solid var(--accent); font-size: 18px; line-height: 1.6; color: var(--text-primary); font-style: italic; }
+.mk-why-sub { font-size: 14px; color: var(--text-secondary); margin: 0 0 24px; }
+.mk-trust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mk-trust-card { padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
+.mk-trust-card-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); margin-bottom: 10px; }
+.mk-trust-card h4 { font-size: 14px; color: var(--text-heading); margin: 0 0 5px; }
+.mk-trust-card p { font-size: 13px; color: var(--text-secondary); margin: 0; line-height: 1.5; }
+
+/* Final CTA orbs containment */
+.mk-final { position: relative; overflow: hidden; }
+.mk-final > .mk-orbs + * , .mk-final > .mk-reveal { position: relative; z-index: 1; }
+
+@media (max-width: 860px) {
+  .mk-stats { grid-template-columns: repeat(2, 1fr); }
+  .mk-why-grid { grid-template-columns: 1fr; }
+  .mk-trust-grid { grid-template-columns: 1fr 1fr; }
+  .mk-hero-shot { transform: none; margin-top: 32px; }
+}
+
+/* ===== Saasify-style camp vibe (Faz mac-61) ===== */
+/* Landing-scoped "campfire + forest night" palette — does NOT touch app tokens.
+   Coral (--accent) stays the campfire accent; --mk-green is the forest accent. */
+.mk {
+  --mk-green: #2f6b4f;
+  --mk-hero-grad: linear-gradient(180deg, #faf8f2 0%, #f1efe6 55%, #edf1ec 100%);
+  --mk-grid: rgba(20, 20, 19, 0.05);
+}
+[data-theme="dark"] .mk {
+  --mk-green: #62b48a;
+  --mk-hero-grad: linear-gradient(175deg, #0f1a14 0%, #0c130f 55%, #0d0d0d 100%);
+  --mk-grid: rgba(255, 255, 255, 0.05);
+}
+
+/* Working header: fixed, transparent over the hero → blur + shadow on scroll */
+.mk-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: transparent; backdrop-filter: none; border-bottom-color: transparent; box-shadow: none;
+  transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.mk-header[data-scrolled="true"] {
+  background: color-mix(in srgb, var(--bg-main) 82%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.07);
+}
+.mk-nav-link { position: relative; }
+.mk-nav-link.active { color: var(--accent); }
+.mk-nav-link.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 2px;
+  background: var(--accent); border-radius: 2px;
+}
+/* fixed-header offset so anchor jumps + first sections clear the header */
+#features, #pricing, #faq, .mk-section[id] { scroll-margin-top: 84px; }
+.mk-hero-lg { padding-top: 104px; }
+.mk-hero-sm { padding-top: 104px; }
+.mk-legal-section { padding-top: 100px; }
+
+/* Hero / Final: camp gradient background + dot-grid overlay (Saasify technique) */
+.mk-hero, .mk-final { background: var(--mk-hero-grad); }
+.mk-orbs::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(var(--mk-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 35%, transparent 100%);
+}
+/* forest-green orb (paired with the coral campfire orbs) */
+.mk-orb-green { background: radial-gradient(circle, color-mix(in srgb, var(--mk-green) 45%, transparent), transparent 70%); }
+/* campfire → forest gradient on the rotating word */
+.mk-word { background: linear-gradient(90deg, var(--accent), var(--mk-green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Forest-green nature touches (duotone with the coral feature icons) */
+.mk-trust-card-icon { background: color-mix(in srgb, var(--mk-green) 15%, transparent); color: var(--mk-green); }
+.mk-step-icon { color: var(--mk-green); }
+.mk-stat-num { color: var(--accent); }
+
+/* ===== Quick wins: header CTA + offer grid + quote form (Faz mac-62) ===== */
+/* Header "Get a quote" CTA — own class (avoids the .mk-quote blockquote clash); small + polished */
+.mk-cta-quote {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 16px;
+  background: var(--accent); color: var(--accent-text);
+  font-size: 13px; font-weight: 700; border-radius: 8px; white-space: nowrap;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 28%, transparent);
+  transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.mk-cta-quote:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 34%, transparent); }
+
+/* Offer model groups — no orphan card (core = 2-up centered, bespoke = 3-up) */
+.mk-offer-group { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-secondary); margin: 4px 0 14px; text-align: center; }
+.mk-offer-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 660px; margin: 0 auto 36px; }
+.mk-offer-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 940px; margin: 0 auto; }
+@media (max-width: 760px) { .mk-offer-2col, .mk-offer-3col { grid-template-columns: 1fr; } }
+
+/* Quote request form */
+.quote-form { max-width: 760px; margin: 0 auto; padding: 28px; }
+.quote-form h3 { font-family: var(--font-serif); font-size: 22px; color: var(--text-heading); margin: 0 0 6px; }
+.quote-form-sub { font-size: 14px; color: var(--text-secondary); margin: 0 0 20px; }
+.quote-textarea { height: auto; padding: 10px 12px; resize: vertical; font-family: inherit; }
+.quote-submit { margin-top: 4px; }
+.field-error { display: block; margin-top: 4px; font-size: 12px; color: var(--danger); }
+.quote-success { max-width: 560px; margin: 0 auto; text-align: center; padding: 36px 28px; }
+.quote-success-icon { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: var(--success-bg); color: var(--success); margin-bottom: 16px; }
+.quote-success h3 { font-family: var(--font-serif); font-size: 22px; color: var(--text-heading); margin: 0 0 8px; }
+.quote-success p { font-size: 14px; color: var(--text-secondary); margin: 0 0 8px; }
+.quote-success-note { font-size: 12.5px; color: var(--text-secondary); background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 8px 0 18px; }
+
+/* ===== Landing sales sections: positioning/comparison + DE/ROI (Faz mac-63) ===== */
+.mk-cmp-wrap { max-width: 760px; margin: 0 auto; overflow-x: auto; }
+.mk-cmp { width: 100%; border-collapse: collapse; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.mk-cmp th, .mk-cmp td { padding: 13px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--border); }
+.mk-cmp thead th { font-size: 13px; font-weight: 700; color: var(--text-heading); background: var(--bg-panel); text-align: center; }
+.mk-cmp thead th:first-child { text-align: left; }
+.mk-cmp td:not(:first-child) { text-align: center; }
+.mk-cmp tbody tr:last-child td { border-bottom: none; }
+.mk-cmp-cf { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.mk-cmp .mk-yes { color: var(--success); }
+.mk-cmp .mk-no { color: var(--text-secondary); opacity: 0.45; }
+.mk-cmp-note { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+
+.mk-deroi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 1000px; margin: 0 auto; }
+.mk-deroi-card { padding: 26px; }
+.mk-deroi-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 11px; background: color-mix(in srgb, var(--mk-green) 14%, transparent); color: var(--mk-green); margin-bottom: 14px; }
+.mk-deroi-card h3 { font-size: 18px; color: var(--text-heading); margin: 0 0 10px; }
+.mk-deroi-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin: 0; }
+.mk-roi-compare { display: flex; align-items: center; gap: 14px; margin: 4px 0 16px; }
+.mk-roi-cell { flex: 1; text-align: center; padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.mk-roi-cell span { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.mk-roi-cell b { font-size: 17px; color: var(--text-heading); }
+.mk-roi-good { color: var(--accent) !important; }
+.mk-roi-arrow { color: var(--text-secondary); font-size: 20px; }
+@media (max-width: 760px) { .mk-deroi-grid { grid-template-columns: 1fr; } }
+
+/* ===== Two-module showcase + flows (Faz mac-81) ===== */
+/* Module rows: copy + a real panel shot, alternating sides. Expense uses the
+   coral --accent, Events the forest --mk-green; bundle band keeps coral. */
+.mk-modules { display: flex; flex-direction: column; gap: 64px; }
+.mk-module-row { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; }
+.mk-module-row.reverse .mk-module-copy { order: 2; }
+.mk-module-tag { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.mk-module-row.events .mk-module-tag { color: var(--mk-green); }
+.mk-module-copy h2 { font-family: var(--font-serif); font-size: clamp(22px, 3.2vw, 30px); color: var(--text-heading); margin: 0 0 12px; }
+.mk-module-copy > p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 20px; }
+.mk-module-feats { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 11px; }
+.mk-module-feats li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text-primary); line-height: 1.5; }
+.mk-module-feats svg { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
+.mk-module-row.events .mk-module-feats svg { color: var(--mk-green); }
+
+/* Full Suite (bundle) band — a highlighted card, copy beside the shot */
+.mk-bundle { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; max-width: 1040px; margin: 0 auto; padding: 32px; border: 1px solid var(--border); border-radius: 18px; background: color-mix(in srgb, var(--accent) 5%, var(--bg-card)); }
+.mk-bundle-copy h2 { font-family: var(--font-serif); font-size: clamp(22px, 3.2vw, 30px); color: var(--text-heading); margin: 0 0 12px; }
+.mk-bundle-copy > p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 20px; }
+
+/* How-it-works two flows side by side (Expense / Events) */
+.mk-flows { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1080px; margin: 0 auto; }
+.mk-flow-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-size: 19px; color: var(--text-heading); margin: 0 0 20px; }
+.mk-flow-title::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.mk-flow.events .mk-flow-title::before { background: var(--mk-green); }
+.mk-flow .mk-how { grid-template-columns: 1fr; gap: 14px; }
+.mk-flow.events .mk-step-icon { background: color-mix(in srgb, var(--mk-green) 13%, transparent); color: var(--mk-green); }
+
+@media (max-width: 860px) {
+  .mk-module-row, .mk-module-row.reverse, .mk-bundle, .mk-flows { grid-template-columns: 1fr; }
+  .mk-module-row.reverse .mk-module-copy { order: 0; }
+}
+
+/* ===== Owner/customer admin panel (Faz mac-65) ===== */
+.owners { display: flex; flex-direction: column; gap: 14px; }
+.owners-search { display: flex; align-items: center; gap: 8px; max-width: 360px; color: var(--text-secondary); }
+.owners-search .input { flex: 1; }
+.owners-reset { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+.owners-reset code { font-size: 12px; background: var(--code-bg); padding: 4px 8px; border-radius: 6px; word-break: break-all; }
+.owners-table-wrap { padding: 0; overflow-x: auto; }
+.owners-table { width: 100%; border-collapse: collapse; }
+.owners-table th, .owners-table td { padding: 12px 14px; text-align: left; font-size: 13.5px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.owners-table th { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
+.owners-table tbody tr:last-child td { border-bottom: none; }
+.owners-name { font-weight: 600; color: var(--text-heading); }
+.owners-username { font-size: 12px; color: var(--text-secondary); }
+.owners-empty { text-align: center; color: var(--text-secondary); padding: 28px; }
+.owner-status { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.owner-status.pending { color: #b5790a; background: rgba(181, 121, 10, 0.14); }
+.owner-status.approved { color: var(--success); background: var(--success-bg); }
+.owner-status.suspended { color: var(--danger); background: var(--danger-bg); }
+.owners-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.owners-act { height: 30px; padding: 0 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+
+/* Faz mac-68: platform-admin hardening, add-operator, MANAGE access tokens */
+.owners-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.owners-add-btn { height: 36px; display: inline-flex; align-items: center; gap: 6px; }
+.owners-domain { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.owners-domain-cell { font-size: 12px; background: var(--code-bg); padding: 3px 7px; border-radius: 6px; word-break: break-all; }
+.owners-add { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.owners-add-title { font-weight: 700; color: var(--text-heading); }
+.owners-add-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.owners-add-actions { display: flex; gap: 8px; }
+.owners-msg { background: var(--danger-bg); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+.owner-badge-admin { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 11px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+.owner-badge-founder { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 11px; font-weight: 700; color: var(--success); background: var(--success-bg); padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+.admin-tokens { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
+.admin-tokens-head h2 { font-family: var(--font-serif); font-size: 19px; color: var(--text-heading); margin: 0 0 2px; }
+.admin-tokens-head p { font-size: 13px; color: var(--text-secondary); margin: 0; line-height: 1.5; max-width: 720px; }
+.admin-tokens-create { display: flex; gap: 8px; align-items: center; max-width: 480px; }
+.admin-tokens-create .input { flex: 1; }
+.admin-token-new code { color: var(--accent); }
+@media (max-width: 600px) { .owners-add-grid { grid-template-columns: 1fr; } }
+
+/* Faz mac-70: platform-admin console dashboard metrics */
+.admin-metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.admin-metric { display: flex; flex-direction: column; gap: 10px; padding: 18px; text-decoration: none; color: inherit; transition: border-color 0.15s, transform 0.15s; }
+.admin-metric:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); transform: translateY(-2px); }
+.admin-metric-top { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 13px; }
+.admin-metric-value { font-size: 30px; font-weight: 800; color: var(--text-heading); line-height: 1; }
+.admin-metric--alert { border-color: color-mix(in srgb, #b5790a 45%, var(--border)); }
+.admin-metric--alert .admin-metric-value { color: #b5790a; }
+
+/* Faz mac-71: leads (quotes) + plans */
+.quotes-filter { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-secondary); }
+.chip { height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-secondary); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.chip--on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.quotes-row { cursor: pointer; }
+.quotes-row:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.quote-status { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.quote-status.new { color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.quote-status.contacted { color: #b5790a; background: rgba(181, 121, 10, 0.14); }
+.quote-status.won { color: var(--success); background: var(--success-bg); }
+.quote-status.lost { color: var(--danger); background: var(--danger-bg); }
+.quotes-detail-row > td { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.quotes-detail { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 8px; }
+.quotes-detail-grid { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.quotes-detail-k { color: var(--text-secondary); font-weight: 600; margin-right: 4px; }
+.quotes-message { font-size: 13.5px; line-height: 1.55; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 0; white-space: pre-wrap; }
+.quotes-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+/* Faz mac-23: lead → company conversion */
+.quotes-converted-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--success); background: var(--success-bg); padding: 2px 8px; border-radius: 999px; margin-top: 4px; }
+.quotes-convert { margin-top: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-panel); }
+.quotes-convert-title { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--text-heading); margin: 0 0 10px; }
+.quotes-convert-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.quotes-convert-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.quotes-convert-field .input { min-width: 170px; }
+.quotes-convert-err { font-size: 13px; color: var(--danger); margin: 8px 0 0; }
+.quotes-convert-done { display: flex; flex-direction: column; gap: 6px; }
+.quotes-convert-done .quotes-convert-title { color: var(--success); margin-bottom: 4px; }
+.quotes-convert-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.quotes-convert-link { font-size: 12px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; word-break: break-all; }
+.quotes-convert-note { font-size: 12.5px; color: var(--text-secondary); margin: 2px 0 0; }
+.plans-note { font-size: 13px; color: var(--text-secondary); margin: 0 0 4px; }
+.plans-num { width: 90px; height: 32px; }
+
+/* Faz mac-72: design-only screens (subscriptions / billing) */
+.admin-design-banner { display: flex; align-items: flex-start; gap: 10px; background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; color: var(--accent); }
+.admin-design-banner strong { color: var(--text-heading); font-size: 14px; }
+.admin-design-banner p { font-size: 13px; color: var(--text-secondary); margin: 3px 0 0; line-height: 1.5; }
+.admin-design-cell { color: var(--text-secondary); }
+
+/* Faz mac-73: platform avatar menu extras (language select + theme buttons) + settings */
+.navmenu-select { width: 100%; height: 34px; margin: 2px 0 6px; }
+.navmenu-theme { display: flex; gap: 6px; padding: 2px 0 6px; }
+.navmenu-theme-btn { flex: 1; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-secondary); border-radius: 8px; cursor: pointer; }
+.navmenu-theme-btn.active { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.settings-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.settings-form { padding: 20px; display: flex; flex-direction: column; gap: 14px; max-width: 560px; }
+.settings-toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-heading); cursor: pointer; }
+.settings-toggle input { width: 16px; height: 16px; }
+
+/* ===== Checkout design preview (Faz mac-66) ===== */
+.mk-checkout { max-width: 880px; }
+.checkout-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; margin-top: 8px; }
+.checkout-plan { padding: 22px; position: sticky; top: 90px; }
+.checkout-plan-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); }
+.checkout-plan-name { font-family: var(--font-serif); font-size: 24px; color: var(--text-heading); margin: 6px 0 4px; }
+.checkout-plan-price { font-size: 20px; font-weight: 800; color: var(--accent); }
+.checkout-form { padding: 24px; }
+.checkout-notlive { background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
+.checkout-notlive strong { color: var(--text-heading); font-size: 14px; }
+.checkout-notlive p { font-size: 13px; color: var(--text-secondary); margin: 4px 0 0; line-height: 1.5; }
+.checkout-pay { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 7px; opacity: 0.6; cursor: not-allowed; margin-top: 4px; }
+.checkout-alt { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+@media (max-width: 760px) { .checkout-grid { grid-template-columns: 1fr; } .checkout-plan { position: static; } }
+
+/* ===== Faz mac-85: public company landing (/k) + enriched bio (/v) + "Web Sitem" panel ===== */
+/* Public company/team landing */
+.kp { color: var(--text-primary); }
+.kp-hero { background: var(--bg-panel); background-size: cover; background-position: center; padding: 64px 24px; text-align: center; color: var(--text-heading); }
+.kp-hero[style*="url"] { color: #fff; }
+.kp-hero-inner { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; justify-items: center; }
+.kp-logo { border-radius: 16px; object-fit: cover; background: var(--bg-card); }
+.kp-hero h1 { font-family: var(--font-serif); font-size: clamp(28px, 5vw, 44px); margin: 0; }
+.kp-headline { font-size: 17px; margin: 0; opacity: 0.92; }
+.kp-hero-cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.kp-body { max-width: 1040px; margin: 0 auto; padding: 8px 24px 64px; }
+.kp-section { margin-top: 44px; }
+.kp-section h2 { font-family: var(--font-serif); font-size: 24px; color: var(--text-heading); margin: 0 0 18px; text-align: center; }
+.kp-about { max-width: 700px; margin: 0 auto; text-align: center; line-height: 1.7; color: var(--text-secondary); white-space: pre-line; }
+.kp-team { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.kp-member { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 22px; text-decoration: none; color: var(--text-primary); transition: transform .15s ease, border-color .15s ease; }
+.kp-member:hover { transform: translateY(-3px); border-color: var(--accent); }
+.kp-member h3 { margin: 6px 0 0; font-size: 17px; color: var(--text-heading); }
+.kp-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.kp-avatar-ph { display: grid; place-items: center; font-size: 28px; font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.kp-svc-count { font-size: 12.5px; margin: 0; }
+.kp-member-cta { font-size: 13px; font-weight: 600; color: var(--accent); margin-top: 4px; }
+.kp-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.kp-photo { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-card); }
+.kp-photo img { width: 100%; height: 180px; object-fit: cover; display: block; }
+.kp-photo figcaption { padding: 8px 10px; font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kp-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 2px 8px; border-radius: 999px; }
+.kp-testimonials { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.kp-tm { padding: 20px; margin: 0; }
+.kp-tm p { font-style: italic; line-height: 1.6; margin: 0 0 10px; }
+.kp-tm footer { font-size: 13px; color: var(--text-heading); font-weight: 600; }
+.kp-contact { text-align: center; }
+.kp-contact-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.kp-kvkk { display: block; margin-top: 16px; font-size: 12.5px; }
+
+/* ===== Faz mac-93: premium /k sections (stats / video / packages / process / faq / filter) ===== */
+.kp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-top: 36px; padding: 24px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; }
+.kp-stat { text-align: center; }
+.kp-stat-value { font-family: var(--font-serif); font-size: clamp(26px, 4vw, 38px); color: var(--accent); line-height: 1.1; }
+.kp-stat-label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.kp-video { position: relative; max-width: 860px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+.kp-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.kp-packages { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: stretch; }
+.kp-pkg { display: flex; flex-direction: column; gap: 8px; padding: 24px; }
+.kp-pkg h3 { font-family: var(--font-serif); font-size: 20px; color: var(--text-heading); margin: 0; }
+.kp-pkg-price { font-size: 22px; font-weight: 700; color: var(--accent); }
+.kp-pkg-desc { margin: 0; line-height: 1.55; }
+.kp-pkg-items { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--text-secondary); font-size: 14px; }
+.kp-pkg-cta { margin-top: auto; align-self: flex-start; }
+.kp-process { list-style: none; counter-reset: step; margin: 0; padding: 0; max-width: 720px; margin-inline: auto; display: grid; gap: 18px; }
+.kp-step { display: flex; gap: 16px; align-items: flex-start; }
+.kp-step-num { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.kp-step h3 { margin: 6px 0 4px; font-size: 17px; color: var(--text-heading); }
+.kp-step p { margin: 0; line-height: 1.55; }
+.kp-stars { color: #e0a106; letter-spacing: 2px; font-size: 15px; margin-bottom: 6px; }
+.kp-filter { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+.kp-filter button { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; }
+.kp-filter button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kp-faq { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+.kp-faq-item { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); overflow: hidden; }
+.kp-faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; background: transparent; border: 0; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text-heading); text-align: left; }
+.kp-faq-icon { flex: 0 0 auto; font-size: 20px; color: var(--accent); }
+.kp-faq-a { padding: 0 18px 16px; color: var(--text-secondary); line-height: 1.6; white-space: pre-line; }
+.kp-ig { text-align: center; }
+.kp-ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.kp-ig-item { display: block; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+.kp-ig-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s ease; }
+.kp-ig-item:hover img { transform: scale(1.05); }
+
+/* Enriched bio (/v) photo */
+.vp-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin: 0 auto; }
+.vp-photo-ph { display: grid; place-items: center; font-size: 38px; font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+/* Faz mac-94: premium /v bio — experience meta, specialty tags, social row. */
+.vp-meta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.vp-exp { font-size: 14px; color: var(--text-secondary); }
+.vp-exp strong { font-family: var(--font-serif); font-size: 22px; color: var(--accent); }
+.vp-tags { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.vp-tag { font-size: 12.5px; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 4px 12px; border-radius: 999px; }
+.vp-social { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* "Web Sitem" panel */
+.site { display: grid; gap: 16px; }
+.site-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.site-tabs button { height: 34px; padding: 0 14px; border-radius: 8px 8px 0 0; background: transparent; border: 1px solid transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; }
+.site-tabs button.active { background: var(--bg-card); border-color: var(--border); border-bottom-color: var(--bg-card); color: var(--text-heading); }
+.site-public-link { margin-left: auto; font-size: 13px; }
+/* Faz mac-167: kart içeriği tam genişlik kaplar (820px sola-yaslı kapak kaldırıldı); form
+   alanları auto-fit grid'e girer → input'lar makul genişlikte kalıp boşluğu çok-kolon doldurur. */
+.site-form { padding: 20px; display: grid; gap: 14px; }
+.site-form .field { margin-bottom: 0; }
+.site-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.site-del { height: 26px; padding: 0 8px; font-size: 11px; margin-left: auto; }
+
+/* Faz mac-92: showcase (premium-landing) content editor in the Web Sitem panel. */
+.sc-section { font-family: var(--font-serif); font-size: 16px; color: var(--text-heading); margin: 10px 0 0; border-top: 1px solid var(--border); padding-top: 14px; }
+.sc-rows { display: grid; gap: 10px; }
+.sc-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; position: relative; }
+.sc-row-del { height: 30px; min-width: 30px; padding: 0 8px; font-size: 16px; line-height: 1; }
+.sc-member { margin-top: 12px; padding: 16px; display: grid; gap: 12px; background: var(--bg-panel); }
+
+/* ===== Faz mac-86: job pipeline board (/jobs) + job workspace (event detail) ===== */
+.jobs { display: grid; gap: 16px; }
+/* Faz mac-132: reusable single-line "create" form row — labelled inputs + a bare action button,
+   bottom-aligned at the input baseline. Reset .field's bottom margin (else the button drops 12px). */
+.create-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.create-row .field { margin-bottom: 0; }
+.create-row .btn { flex: 0 0 auto; }
+/* Faz mac-132: responsive content-box grid — boxes sit side-by-side on wide screens, stack on narrow. */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+.card-grid > .card { margin-bottom: 0; }
+/* Faz mac-163: liste sayfaları — oluştur formu solda (dar) + tablo sağda (geniş); dar ekranda alt alta. */
+.list-split { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.list-split > .card { margin-bottom: 0; }
+@media (max-width: 1024px) { .list-split { grid-template-columns: 1fr; } }
+/* Faz mac-164: geniş detay sayfaları — bölüm kartları 2-kolon yan yana, dar ekranda alt alta. */
+.detail-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.detail-cols > .card { margin-bottom: 0; }
+@media (max-width: 1024px) { .detail-cols { grid-template-columns: 1fr; } }
+.jobs-new { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; padding: 16px; }
+.jobs-new .field { margin-bottom: 0; }
+.jobs-board { display: grid; grid-template-columns: repeat(6, minmax(170px, 1fr)); gap: 12px; overflow-x: auto; }
+.jobs-col { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: grid; gap: 8px; align-content: start; min-height: 120px; }
+.jobs-col-head { font-size: 12.5px; font-weight: 700; color: var(--text-heading); text-transform: uppercase; letter-spacing: 0.3px; padding: 2px 4px; }
+.jobs-col-body { display: grid; gap: 8px; }
+.jobs-card { padding: 12px; display: grid; gap: 4px; }
+/* Faz mac-133: sürükle-bırak kanban affordansı */
+.jobs-card[draggable="true"] { cursor: grab; }
+.jobs-card--dragging { opacity: 0.5; cursor: grabbing; }
+.jobs-col--over { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.jobs-card-title { font-weight: 600; color: var(--text-heading); text-decoration: none; }
+.jobs-card-title:hover { color: var(--accent); }
+.jobs-card-sub { font-size: 12px; }
+.jobs-stage { height: 30px; font-size: 12px; margin-top: 6px; }
+.jobs-empty { text-align: center; font-size: 13px; padding: 8px; }
+@media (max-width: 1100px) { .jobs-board { grid-template-columns: repeat(3, minmax(160px, 1fr)); } }
+@media (max-width: 640px) { .jobs-board { grid-template-columns: 1fr 1fr; } }
+
+.jw-pipeline { padding: 16px; display: flex; gap: 16px; flex-wrap: wrap; }
+.jw-pipeline .field { flex: 1; min-width: 180px; }
+.jw-msg { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.jw-msg-meta { margin-left: auto; font-size: 12px; }
+.jw-social { padding: 8px 0; border-bottom: 1px solid var(--border); align-items: center; }
+
+/* Faz mac-90: dashboard tier headings (events / expense) */
+.dash-tier-title { font-family: var(--font-serif); font-size: 19px; color: var(--text-heading); margin: 18px 0 2px; }
+.dash-tier-title:first-child { margin-top: 0; }
+/* Faz mac-134: randevu satırları (CRUD) */
+.appt-list { display: grid; gap: 10px; margin-top: 8px; }
+.appt-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 0; padding: 14px 16px; }
+.appt-when { font-weight: 600; color: var(--text-heading); }
+.appt-cust { font-size: 14px; margin-top: 2px; }
+.appt-note { font-size: 12.5px; margin-top: 2px; }
+.appt-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.appt-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.btn-xs { padding: 4px 10px; font-size: 12px; }
+.appt-edit { width: 100%; display: grid; gap: 10px; }
+/* Faz mac-173: Randevular — Takvim + Pano görünümleri */
+.appt-views { align-self: start; }
+.appt-board { display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); gap: 12px; align-items: start; }
+@media (max-width: 980px) { .appt-board { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .appt-board { grid-template-columns: 1fr; } }
+.appt-board-col { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: grid; gap: 8px; align-content: start; }
+.appt-board-head { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+.appt-board-cards { display: grid; gap: 8px; }
+.appt-board-cards .appt-row { padding: 10px 12px; }
+.appt-cal { display: grid; gap: 10px; }
+.cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cal-title { font-weight: 700; color: var(--text-heading); display: flex; align-items: center; gap: 10px; text-transform: capitalize; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-wd { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; text-align: center; padding: 2px 0; }
+.cal-cell { min-height: 92px; border: 1px solid var(--border); border-radius: 8px; padding: 6px; background: var(--bg-card); display: grid; gap: 3px; align-content: start; }
+.cal-cell--blank { background: transparent; border-color: transparent; }
+.cal-cell--today { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cal-day { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.cal-chip { font-size: 11px; line-height: 1.3; padding: 2px 6px; border-radius: 6px; background: var(--bg-hover); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid var(--accent); }
+.cal-chip--completed { border-left-color: #16a34a; opacity: .85; }
+.cal-chip--cancelled, .cal-chip--no_show { border-left-color: var(--danger, #dc2626); opacity: .6; text-decoration: line-through; }
+.cal-more { font-size: 10.5px; color: var(--text-secondary); }
+/* Faz mac-134b: segment switcher (Firma / Danışman) */
+.seg { display: inline-flex; gap: 4px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
+.seg-btn { padding: 7px 16px; border: 0; background: transparent; color: var(--text-secondary); border-radius: 7px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.seg-btn.active { background: var(--accent); color: #fff; }
+/* Faz mac-135: Danışman Vitrini — form (sol) + performans KPI paneli (sağ); dar ekranda yığılır */
+.cons-2col { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+@media (max-width: 920px) { .cons-2col { grid-template-columns: 1fr; } }
+.cons-kpis { padding: 18px; position: sticky; top: 16px; }
+.cons-kpis-title { font-size: 15px; color: var(--text-heading); margin: 0 0 12px; }
+.cons-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cons-kpi { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.cons-kpi-value { font-size: 20px; font-weight: 700; color: var(--text-heading); }
+.cons-kpi-label { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
+
+/* Faz mac-136 (B5): LCV davetiye derinliği — canlı dashboard + toplu import + check-in. */
+.lcv-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.lcv-kpi {
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;
+}
+.lcv-kpi-val { font-size: 24px; font-weight: 700; color: var(--text-heading); line-height: 1.1; }
+.lcv-kpi-label { font-size: 12px; color: var(--text-secondary); }
+.lcv-kpi-sub { font-size: 11px; color: var(--text-secondary); opacity: 0.85; }
+.lcv-kpi--ok { border-left: 3px solid var(--success, #16a34a); }
+.lcv-kpi--warn { border-left: 3px solid var(--warning, #d97706); }
+.lcv-kpi--bad { border-left: 3px solid var(--danger, #dc2626); }
+/* davetli ekleme formu — responsive, butonu son hücreye hizalı (B1 hizalama deseni) */
+.lcv-add { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.lcv-add .field { margin-bottom: 0; flex: 1; min-width: 130px; }
+.lcv-add-btn { white-space: nowrap; }
+/* davetli tablosu — yatay kaydırma (dar ekranda) + giriş yapan satır vurgusu */
+.table-scroll { width: 100%; overflow-x: auto; }
+.lcv-table { width: 100%; }
+.lcv-table th, .lcv-table td { vertical-align: top; }
+.lcv-table .input { font-size: 13px; padding: 5px 8px; }
+.lcv-row-in { background: color-mix(in srgb, var(--success, #16a34a) 8%, transparent); }
+.lcv-edit-row td { background: var(--bg-hover); }
+.danger-text { color: var(--danger, #dc2626); }
+
+/* Faz mac-141: firma bildirim ayarları (Ayarlar→Entegrasyonlar). */
+.notif-toggles { display: grid; gap: 8px; margin: 8px 0 4px; }
+.notif-toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.notif-toggle input { width: 16px; height: 16px; }
+.notif-advanced { margin-top: 10px; }
+.notif-advanced > summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); }
+.notif-advanced[open] > summary { margin-bottom: 8px; }
+
+/* Faz mac-144: oturma planı (drag-drop masa atama). */
+/* Faz mac-171: oturma planı 2-kolon — sol (dar): masa-ekle formu + arama + atanmamışlar dikey
+   liste; sağ (geniş): masalar. Dar ekranda alt alta. */
+.seat-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1024px) { .seat-layout { grid-template-columns: 1fr; } }
+.seat-left { display: grid; gap: 10px; align-content: start; }
+.seat-list { display: grid; gap: 6px; max-height: 520px; overflow: auto; border: 1px dashed var(--border); border-radius: 12px; padding: 10px; background: var(--bg-panel); min-height: 80px; }
+.seat-list .seat-chip { width: 100%; border-radius: 8px; justify-content: space-between; }
+/* Faz mac-175: masa başlığında per-masa kapasite düzenleme input'u. */
+.seat-cap-input { width: 46px; padding: 2px 4px; font-size: 12px; text-align: center; }
+.seat-pool { border: 1px dashed var(--border); border-radius: 12px; padding: 12px; background: var(--bg-panel); }
+.seat-pool-head { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.seat-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.seat-table { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--bg-panel); min-height: 90px; }
+.seat-table-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.seat-table-head strong { flex: 1; color: var(--text-heading); }
+.seat-cap { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.seat-cap--over { color: var(--danger, #dc2626); font-weight: 700; }
+.seat-zone--over { outline: 2px dashed var(--lp-gold, #b08d57); outline-offset: -2px; background: color-mix(in srgb, var(--lp-gold, #b08d57) 8%, transparent); }
+.seat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.seat-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-hover); border: 1px solid var(--border); border-radius: 999px; padding: 3px 4px 3px 10px; cursor: grab; font-size: 12.5px; }
+.seat-chip:active { cursor: grabbing; }
+.seat-chip-name { white-space: nowrap; }
+.seat-chip-sel { border: 0; background: transparent; font-size: 11px; color: var(--text-secondary); max-width: 26px; cursor: pointer; }
+.seat-chip-sel:focus { max-width: 120px; outline: none; }
+
+/* Faz mac-142: RSVP kişi sayısı stepper (mobil-dostu) + davetli QR modalı. */
+.rsvp-stepper { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--lp-line, var(--border)); border-radius: 12px; overflow: hidden; width: max-content; }
+.rsvp-stepper button { width: 44px; height: 44px; border: 0; background: var(--lp-card, var(--bg-panel)); color: var(--lp-ink, var(--text-primary)); font-size: 22px; cursor: pointer; }
+.rsvp-stepper button:disabled { opacity: 0.4; cursor: default; }
+.rsvp-stepper input { width: 56px; height: 44px; border: 0; border-inline: 1px solid var(--lp-line, var(--border)); text-align: center; font: inherit; background: transparent; color: inherit; }
+.qr-modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; z-index: 1000; padding: 16px; }
+.qr-modal-box { background: var(--bg-panel, #fff); color: var(--text-primary, #222); border-radius: 16px; padding: 24px; text-align: center; position: relative; max-width: 360px; }
+.qr-modal-box img { max-width: 100%; height: auto; image-rendering: pixelated; }
+.qr-modal-close { position: absolute; top: 10px; right: 12px; border: 0; background: transparent; font-size: 18px; cursor: pointer; color: var(--text-secondary); }
+
+/* Faz mac-137 (B6): etkinlik derinliği — bütçe-vs-gerçekleşen + run-of-show. */
+.evb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.evb-tile {
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;
+}
+.evb-val { font-size: 22px; font-weight: 700; color: var(--text-heading); line-height: 1.1; }
+.evb-label { font-size: 12.5px; color: var(--text-secondary); }
+.evb-sub { font-size: 11px; color: var(--text-secondary); opacity: 0.85; }
+.evb-tile--under { border-left: 3px solid var(--success, #16a34a); }
+.evb-tile--over { border-left: 3px solid var(--danger, #dc2626); }
+.evb-bar { height: 8px; border-radius: 999px; background: var(--bg-hover); overflow: hidden; }
+.evb-bar-fill { height: 100%; background: var(--success, #16a34a); border-radius: 999px; transition: width .3s ease; }
+.evb-bar-fill--over { background: var(--danger, #dc2626); }
+/* Faz mac-152: gerçekleşen masraf kategori kırılımı */
+.evb-cats { display: grid; gap: 6px; margin-top: 4px; }
+.evb-cats-title { font-size: 12px; color: var(--text-secondary); }
+.evb-cat-row { display: grid; grid-template-columns: 130px 1fr 90px; align-items: center; gap: 10px; }
+.evb-cat-name { font-size: 12.5px; color: var(--text-secondary); }
+.evb-cat-bar { height: 10px; background: var(--bg-hover); border-radius: 999px; overflow: hidden; }
+.evb-cat-fill { height: 100%; background: var(--lp-gold, #b08d57); border-radius: 999px; min-width: 2px; }
+.evb-cat-amt { text-align: right; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+/* run-of-show timeline */
+.ros-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.ros-row {
+  display: flex; gap: 14px; align-items: flex-start; padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ros-row:last-child { border-bottom: 0; }
+.ros-time {
+  flex: 0 0 56px; font-weight: 700; color: var(--text-heading); font-variant-numeric: tabular-nums;
+  padding-top: 1px;
+}
+.ros-body { flex: 1; display: grid; gap: 4px; }
+.ros-title { color: var(--text-primary); }
+.ros-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12.5px; }
+.ros-add { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.ros-add .field { margin-bottom: 0; }
+.ros-add-btn { white-space: nowrap; }
+/* Faz mac-145: saha canlı — segment tamamlandı + görev atama */
+.ros-check { width: 18px; height: 18px; margin-top: 1px; flex: 0 0 auto; cursor: pointer; }
+.ros-row--done .ros-title { text-decoration: line-through; color: var(--text-secondary); }
+.ros-row--done { opacity: 0.7; }
+.task-assignee { max-width: 150px; font-size: 12.5px; padding: 4px 8px; }
+
+/* Faz mac-146: ödeme planı / tahsilat */
+.pay-prop { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.pay-table th, .pay-table td { vertical-align: middle; }
+.pay-table .input { font-size: 13px; padding: 5px 8px; }
+/* Faz mac-147: sözleşme / e-imza */
+.pay-contract { border-top: 1px dashed var(--border); padding-top: 10px; display: grid; gap: 8px; }
+.contract-body { white-space: pre-wrap; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; max-height: 320px; overflow-y: auto; font-size: 14px; line-height: 1.55; }
+/* Faz mac-153: belge önceki sürümler */
+.doc-versions > summary { cursor: pointer; font-size: 12px; color: var(--text-secondary); padding-left: 22px; }
+
+/* Faz mac-148: analitik paneli */
+.an-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.an-kpi { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.an-kpi--ok { border-left: 3px solid var(--success, #16a34a); }
+.an-kpi-val { font-size: 24px; font-weight: 700; color: var(--text-heading); line-height: 1.1; }
+.an-kpi-label { font-size: 12px; color: var(--text-secondary); }
+.an-kpi-sub { font-size: 11px; color: var(--text-secondary); opacity: 0.85; }
+.an-funnel { display: grid; gap: 8px; }
+.an-funnel-row { display: grid; grid-template-columns: 120px 1fr 40px; align-items: center; gap: 10px; }
+.an-funnel-label { font-size: 13px; color: var(--text-secondary); }
+.an-funnel-bar { height: 14px; background: var(--bg-hover); border-radius: 999px; overflow: hidden; }
+.an-funnel-fill { height: 100%; background: var(--lp-gold, #b08d57); border-radius: 999px; min-width: 2px; transition: width .3s ease; }
+.an-funnel-n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.an-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Faz mac-149: boş-durum / onboarding kartı */
+.empty-state { text-align: center; padding: 40px 20px; display: grid; gap: 8px; justify-items: center; background: var(--bg-panel); border: 1px dashed var(--border); border-radius: 16px; }
+.empty-state-icon { font-size: 40px; line-height: 1; }
+.empty-state-title { margin: 0; font-size: 18px; color: var(--text-heading); }
+.empty-state-hint { margin: 0; max-width: 46ch; color: var(--text-secondary); font-size: 14px; line-height: 1.55; }
+.empty-state-action { margin-top: 6px; }
+
+/* Faz mac-91: per-event summary chips on the /events list. */
+.ev-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ev-chip {
+  display: inline-flex; align-items: center; font-size: 12px; line-height: 1;
+  padding: 4px 8px; border-radius: 999px;
+  background: var(--bg-panel); color: var(--text-secondary); border: 1px solid var(--border);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Faz mac-107: PUBLIC landing ("personal mentor") — /v ve /k için sıcak editorial
+   tema. SaaS/kurumsal değil: krem-ivory zemin + ince altın aksan + iri serif.
+   Tüm renkler `.lp` altında SABİT (app light/dark token'larından bağımsız) — firma
+   vitrini her temada aynı sıcak görünür. mac-108 /k aynı `.lp-*` sınıflarını kullanır.
+   ─────────────────────────────────────────────────────────────────────────── */
+.lp {
+  --lp-bg: #fbf8f2;
+  --lp-bg-2: #f4ede0;
+  --lp-card: #ffffff;
+  --lp-ink: #2c2622;
+  --lp-soft: #6b6258;
+  --lp-gold: #b08d57;
+  --lp-gold-soft: #c9a978;
+  --lp-line: #e7dcc9;
+  --lp-wa: #25d366;
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+  min-height: 100vh;
+}
+.lp-page { display: block; }
+.lp-hero, .lp-section, .lp-close { max-width: 680px; margin: 0 auto; padding: 48px 22px; }
+.lp-hero { padding-top: 56px; padding-bottom: 36px; display: grid; gap: 14px; justify-items: center; text-align: center; }
+.lp-band { background: var(--lp-bg-2); border-block: 1px solid var(--lp-line); padding: 52px 22px; }
+.lp-band > * { max-width: 680px; margin-inline: auto; }
+
+/* Hero */
+.lp-portrait { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; border: 3px solid var(--lp-card); box-shadow: 0 6px 30px rgba(176, 141, 87, 0.28); }
+.lp-portrait-ph { display: grid; place-items: center; font-family: var(--font-serif); font-size: 52px; color: var(--lp-gold); background: var(--lp-bg-2); }
+.lp-eyebrow { margin: 4px 0 0; font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--lp-gold); font-weight: 600; }
+.lp-name { font-family: var(--font-serif); font-size: clamp(30px, 7vw, 46px); line-height: 1.05; margin: 0; color: var(--lp-ink); }
+.lp-headline { font-family: var(--font-serif); font-size: clamp(20px, 4.6vw, 27px); font-style: italic; font-weight: 500; line-height: 1.35; color: var(--lp-ink); margin: 6px 0; max-width: 24ch; }
+.lp-sub { font-size: 15.5px; line-height: 1.6; color: var(--lp-soft); margin: 0; max-width: 46ch; }
+.lp-proof { font-size: 13.5px; letter-spacing: 0.4px; color: var(--lp-gold); margin: 2px 0 0; }
+.lp-tags { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+.lp-tag { font-size: 12.5px; padding: 5px 11px; border-radius: 999px; background: var(--lp-card); border: 1px solid var(--lp-line); color: var(--lp-soft); }
+
+/* CTA buttons (WhatsApp + booking, formless) */
+.lp-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 8px 0 4px; }
+.lp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 22px; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; line-height: 1; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease; }
+.lp-btn:active { transform: translateY(1px); }
+.lp-btn:focus-visible { outline: 2px solid var(--lp-gold); outline-offset: 2px; }
+.lp-btn-wa { background: var(--lp-wa); color: #fff; box-shadow: 0 4px 16px rgba(37, 211, 102, 0.32); }
+.lp-btn-wa:hover { box-shadow: 0 6px 22px rgba(37, 211, 102, 0.42); }
+.lp-btn-ghost { background: transparent; color: var(--lp-ink); border: 1.5px solid var(--lp-gold); }
+.lp-btn-ghost:hover { background: var(--lp-gold); color: #fff; }
+
+/* Section headings + empathy story */
+.lp-h2 { font-family: var(--font-serif); font-size: clamp(22px, 4.5vw, 30px); text-align: center; color: var(--lp-ink); margin: 0 0 24px; }
+.lp-story { font-family: var(--font-serif); font-size: clamp(18px, 3.6vw, 23px); font-style: italic; line-height: 1.6; text-align: center; color: var(--lp-ink); margin: 0; }
+
+/* Video */
+.lp-video { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000; }
+.lp-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* Journey (firm process steps) */
+.lp-journey { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.lp-step { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 16px; padding: 18px 20px; }
+.lp-step-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-serif); font-size: 19px; color: #fff; background: var(--lp-gold); }
+.lp-step-body h3 { font-family: var(--font-serif); font-size: 18px; margin: 4px 0; color: var(--lp-ink); }
+.lp-step-body p { font-size: 14.5px; line-height: 1.6; color: var(--lp-soft); margin: 0; }
+
+/* Services (subtle list) */
+.lp-svc { list-style: none; padding: 0; margin: 0 auto; max-width: 520px; }
+.lp-svc li { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--lp-line); font-size: 15px; }
+.lp-svc li:last-child { border-bottom: 0; }
+.lp-svc-meta { color: var(--lp-soft); font-size: 13.5px; white-space: nowrap; }
+
+/* Signature works gallery */
+.lp-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.lp-photo { margin: 0; border-radius: 14px; overflow: hidden; background: var(--lp-bg-2); position: relative; }
+.lp-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+.lp-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 12px 10px; font-size: 12.5px; color: #fff; background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent); }
+.lp-more { display: block; text-align: center; margin-top: 18px; color: var(--lp-gold); font-weight: 600; text-decoration: none; font-size: 14.5px; }
+.lp-more:hover { text-decoration: underline; }
+@media (min-width: 560px) { .lp-gallery { grid-template-columns: repeat(3, 1fr); } }
+
+/* Testimonials */
+.lp-quotes { display: grid; gap: 18px; }
+.lp-quote { margin: 0; background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 16px; padding: 24px 22px 18px; position: relative; }
+.lp-quote::before { content: "\201C"; font-family: var(--font-serif); font-size: 60px; line-height: 0.5; color: var(--lp-gold-soft); position: absolute; top: 20px; left: 16px; opacity: 0.5; pointer-events: none; }
+.lp-quote p { font-family: var(--font-serif); font-style: italic; font-size: 17px; line-height: 1.6; color: var(--lp-ink); margin: 0 0 10px; padding-left: 10px; }
+.lp-quote footer { font-size: 13.5px; color: var(--lp-soft); padding-left: 10px; }
+.lp-quote-role { color: var(--lp-soft); }
+@media (min-width: 640px) { .lp-quotes { grid-template-columns: 1fr 1fr; } }
+/* Faz mac-130: zengin testimonial (yıldız + initial-avatar + isim/etiket) */
+.lp-stars { color: var(--lp-gold); letter-spacing: 2px; font-size: 15px; margin-bottom: 6px; padding-left: 10px; }
+.lp-stars-off { color: var(--lp-line); }
+.lp-quote-foot { display: flex; align-items: center; gap: 10px; padding-left: 10px; }
+.lp-quote-av { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--lp-bg-2); color: var(--lp-gold); font-weight: 700; flex: 0 0 auto; }
+.lp-quote-meta { display: grid; }
+.lp-quote-name { font-weight: 600; color: var(--lp-ink); font-size: 14px; }
+/* Faz mac-130: scroll-reveal yön varyantları (base'den sonra → override) */
+.mk-reveal-left[data-reveal="armed"] { transform: translateX(-28px); }
+.mk-reveal-right[data-reveal="armed"] { transform: translateX(28px); }
+.mk-reveal-scale[data-reveal="armed"] { transform: scale(0.94); }
+/* Faz mac-130: dekoratif zemin — bölümler arası altın flourish ayraç + .lp-band'e ince çiçek vurgusu */
+.lp-corp .lp-section + .lp-band, .lp-corp .lp-band + .lp-section { position: relative; }
+.lp-corp .lp-band { background-image: radial-gradient(circle at 12% 18%, rgba(176, 141, 87, 0.06), transparent 42%), radial-gradient(circle at 88% 82%, rgba(214, 150, 160, 0.06), transparent 42%); }
+.lp-flourish { display: block; text-align: center; color: var(--lp-gold-soft); font-size: 20px; letter-spacing: 6px; margin: 6px 0 -6px; opacity: 0.7; }
+
+/* Closing CTA + social */
+/* Faz mac-138 (A5): "Teklif Al" / lead intake formu — sıcak .lp paletinde (formless ana akışa opt-in ek). */
+.lp-lead-form { max-width: 640px; margin: 8px auto 0; display: grid; gap: 14px; text-align: left; }
+.lp-lead-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.lp-lead-field { flex: 1; min-width: 160px; display: grid; gap: 6px; }
+.lp-lead-field--sm { flex: 0 0 90px; min-width: 90px; }
+.lp-lead-field > span { font-size: 13px; color: var(--lp-soft); }
+.lp-lead-form input, .lp-lead-form select, .lp-lead-form textarea {
+  font: inherit; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--lp-line);
+  background: var(--lp-card); color: var(--lp-ink); width: 100%;
+}
+.lp-lead-form input:focus, .lp-lead-form select:focus, .lp-lead-form textarea:focus {
+  outline: none; border-color: var(--lp-gold); box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.18);
+}
+.lp-lead-form .lp-btn-wa { justify-self: start; }
+.lp-lead-error { color: #b3261e; font-size: 14px; }
+.lp-lead-kvkk { color: var(--lp-soft); font-size: 11.5px; line-height: 1.5; }
+.lp-lead-done { max-width: 560px; margin: 8px auto 0; text-align: center; display: grid; gap: 6px; }
+.lp-lead-done strong { font-size: 18px; color: var(--lp-ink); }
+.lp-lead-done p { color: var(--lp-soft); margin: 0; }
+
+.lp-close { text-align: center; display: grid; gap: 16px; justify-items: center; padding-bottom: 44px; }
+.lp-social { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.lp-social a { color: var(--lp-soft); font-size: 14px; text-decoration: none; border-bottom: 1px solid var(--lp-line); padding-bottom: 2px; }
+.lp-social a:hover { color: var(--lp-gold); }
+.lp-kvkk { font-size: 12px; color: var(--lp-soft); }
+.lp-kvkk a { color: var(--lp-gold); }
+
+/* Footer (layout shell) */
+.lp-foot { text-align: center; padding: 28px 22px 40px; font-size: 12.5px; color: var(--lp-soft); display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.lp-foot a { color: var(--lp-soft); }
+.lp-foot-by { opacity: 0.8; }
+
+/* Sticky mobile CTA bar (hidden ≥760px; desktop uses inline CTAs) */
+.lp-sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(251, 248, 242, 0.92); backdrop-filter: blur(8px); border-top: 1px solid var(--lp-line); }
+.lp-sticky-cta .lp-btn { flex: 1; padding: 13px 12px; font-size: 14px; box-shadow: none; }
+@media (min-width: 760px) { .lp-sticky-cta { display: none; } }
+@media (max-width: 759px) { .lp-foot { padding-bottom: 96px; } }
+
+/* Faz mac-107 review fix #5: keep the document-level surface cream on public landings
+   regardless of app theme (dark body would otherwise show through on iOS rubber-band
+   overscroll). Scoped to pages that actually render the .lp shell → no app/admin impact. */
+html:has(.lp) { background: var(--lp-bg); overscroll-behavior: none; }
+.lp { color-scheme: light; }
+
+/* Faz mac-107 review fix #2: the booking page (/v/[slug]/book — the secondary CTA target)
+   reuses generic app chrome (.card/.input/.btn) which renders dark under the default theme,
+   breaking the warm "personal mentor" continuity. Warm-skin it via a `.lp-booking` wrapper
+   so ONLY the booking surface is restyled (no effect on /k or app pages). Logic untouched. */
+.lp-booking .card { background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 18px; box-shadow: 0 6px 30px rgba(176, 141, 87, 0.12); }
+.lp-booking h1 { font-family: var(--font-serif); color: var(--lp-ink); }
+.lp-booking .muted { color: var(--lp-soft); }
+.lp-booking .field label { color: var(--lp-ink); }
+.lp-booking .input { background: #fff; border-color: var(--lp-line); color: var(--lp-ink); }
+.lp-booking .input::placeholder { color: var(--lp-soft); }
+.lp-booking .input:focus { border-color: var(--lp-gold); }
+.lp-booking .btn.primary { background: var(--lp-gold); border-color: var(--lp-gold); color: #fff; }
+.lp-booking .btn.primary:hover { background: var(--lp-gold-soft); border-color: var(--lp-gold-soft); }
+.lp-booking .btn.primary:disabled { background: var(--lp-gold-soft); border-color: var(--lp-gold-soft); opacity: 0.6; }
+.lp-booking .btn.secondary { background: transparent; border: 1px solid var(--lp-gold); color: var(--lp-ink); }
+.lp-booking .btn.secondary:hover { background: var(--lp-gold); color: #fff; }
+.lp-booking .login-error { background: #fbeae4; border-color: #d8a08c; color: #8a3b28; }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Faz mac-108: warm "founder-led firm" landing (/k) — reuses the mac-107 .lp scope.
+   Adds the firm-only sections (logo hero, team, packages, section intro) + warm overrides
+   for the kept client components (GalleryFilter/.kp-gallery + FaqAccordion/.kp-faq + IG grid)
+   so they blend into the cream/gold editorial theme instead of the app's SaaS chrome.
+   ─────────────────────────────────────────────────────────────────────────── */
+.lp-logo { border-radius: 20px; object-fit: contain; background: #fff; padding: 10px; }
+/* No-logo firm hero: a rounded-SQUARE brand mark (not the circular person-avatar from /v). */
+.lp-logo-ph { border-radius: 20px; display: grid; place-items: center; font-family: var(--font-serif); font-size: 52px; color: var(--lp-gold); background: var(--lp-bg-2); }
+.lp-section-intro { text-align: center; max-width: 56ch; margin: -10px auto 24px; color: var(--lp-soft); font-size: 15px; line-height: 1.6; }
+
+/* Team (kurucu + danışmanlar) — warm member cards, each → /v/[slug] */
+.lp-team { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 240px)); gap: 14px; justify-content: center; }
+.lp-member { display: grid; gap: 6px; justify-items: center; text-align: center; background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 16px; padding: 22px 18px; text-decoration: none; color: var(--lp-ink); transition: box-shadow .15s ease, transform .15s ease; }
+.lp-member:hover { box-shadow: 0 8px 26px rgba(176, 141, 87, 0.16); transform: translateY(-2px); }
+.lp-member-photo { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; }
+.lp-member-ph { display: grid; place-items: center; font-family: var(--font-serif); font-size: 34px; color: var(--lp-gold); background: var(--lp-bg-2); }
+.lp-member h3 { font-family: var(--font-serif); font-size: 18px; margin: 6px 0 0; color: var(--lp-ink); }
+.lp-member-title { font-size: 13px; color: var(--lp-soft); margin: 0; }
+.lp-member-meta { font-size: 12.5px; color: var(--lp-gold); margin: 0; }
+.lp-member-cta { font-size: 13px; color: var(--lp-gold); font-weight: 600; margin-top: 4px; }
+
+/* Packages — warm cards (not a SaaS price table) */
+.lp-pkgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: stretch; }
+.lp-pkg { display: flex; flex-direction: column; gap: 8px; background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 16px; padding: 24px; }
+.lp-pkg h3 { font-family: var(--font-serif); font-size: 20px; color: var(--lp-ink); margin: 0; }
+.lp-pkg-price { font-family: var(--font-serif); font-size: 20px; color: var(--lp-gold); }
+.lp-pkg-desc { margin: 0; line-height: 1.55; color: var(--lp-soft); font-size: 14.5px; }
+.lp-pkg-items { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 5px; color: var(--lp-soft); font-size: 14px; }
+.lp-pkg-cta { margin-top: auto; align-self: flex-start; }
+.lp-ig { text-align: center; }
+
+/* Warm overrides for kept client components (GalleryFilter, FaqAccordion, IG grid) */
+.lp .kp-filter button { background: var(--lp-card); border-color: var(--lp-line); color: var(--lp-soft); }
+.lp .kp-filter button.active { background: var(--lp-gold); border-color: var(--lp-gold); color: #fff; }
+.lp .kp-photo { border-color: var(--lp-line); border-radius: 14px; background: var(--lp-bg-2); }
+.lp .kp-photo img { height: auto; aspect-ratio: 4 / 5; }
+.lp .kp-photo figcaption { color: var(--lp-soft); }
+.lp .kp-tag { color: var(--lp-gold); background: rgba(176, 141, 87, 0.12); }
+/* Faz mac-130: galeri masonry + hover-zoom + lightbox (paylaşılan; /anasayfa + /k) */
+.kp-photo-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; line-height: 0; }
+.kp-photo-btn img { transition: transform .45s ease; }
+.kp-photo:hover .kp-photo-btn img { transform: scale(1.06); }
+.lp .kp-gallery--masonry { display: block; column-gap: 14px; columns: 3 240px; }
+.lp .kp-gallery--masonry .kp-photo { break-inside: avoid; margin: 0 0 14px; }
+.lp .kp-gallery--masonry .kp-photo img { height: auto; aspect-ratio: auto; }
+.kp-lightbox { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 14, 10, 0.86); display: grid; place-items: center; padding: 28px; }
+.kp-lb-fig { margin: 0; max-width: min(92vw, 1100px); display: grid; gap: 10px; }
+.kp-lb-fig img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 10px; }
+.kp-lb-fig figcaption { color: #f3ece0; text-align: center; display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.kp-lb-close { position: absolute; top: 18px; right: 22px; background: rgba(255, 255, 255, 0.14); color: #fff; border: 0; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+.kp-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.14); color: #fff; border: 0; width: 48px; height: 48px; border-radius: 50%; font-size: 28px; line-height: 1; cursor: pointer; }
+.kp-lb-prev { left: 18px; } .kp-lb-next { right: 18px; }
+@media (prefers-reduced-motion: reduce) { .kp-photo:hover .kp-photo-btn img { transform: none; } }
+.lp .kp-faq { max-width: 680px; }
+.lp .kp-faq-item { border-color: var(--lp-line); background: var(--lp-card); }
+.lp .kp-faq-q { color: var(--lp-ink); }
+.lp .kp-faq-icon { color: var(--lp-gold); }
+.lp .kp-faq-a { color: var(--lp-soft); }
+.lp .kp-ig-item { border-color: var(--lp-line); }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Faz mac-110: PUBLIC vendor directory (/firmalar + /danismanlar) — warm `.lp` scope.
+   Filter bar (category chips + city select + search) + responsive card grid. Uses --lp-*
+   tokens (NOT the dark app .kp-filter tokens). Cards link to /k (firm) or /v (consultant).
+   ─────────────────────────────────────────────────────────────────────────── */
+.lp-dir { max-width: 1080px; margin: 0 auto; padding: 40px 22px 56px; }
+.lp-dir-head { text-align: center; display: grid; gap: 8px; justify-items: center; margin-bottom: 28px; }
+.lp-dir-head .lp-name { font-size: clamp(28px, 5.5vw, 40px); }
+.lp-dir-head .lp-sub { margin: 0; }
+
+.lp-dir-bar { display: grid; gap: 14px; margin-bottom: 18px; }
+.lp-dir-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.lp-dir-chip {
+  height: 34px; padding: 0 15px; border-radius: 999px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+  background: var(--lp-card); border: 1px solid var(--lp-line); color: var(--lp-soft);
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.lp-dir-chip:hover { border-color: var(--lp-gold); color: var(--lp-gold-ink, var(--lp-gold)); }
+.lp-dir-chip.active { background: var(--lp-gold); border-color: var(--lp-gold); color: #fff; }
+.lp-dir-cityhint { text-align: center; font-size: 13px; color: var(--lp-soft); margin: 0; }
+.lp-dir-tools { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.lp-dir-select {
+  height: 42px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-family: inherit; cursor: pointer;
+  background: var(--lp-card); border: 1px solid var(--lp-line); color: var(--lp-ink); min-width: 160px;
+}
+.lp-dir-select:focus { outline: none; border-color: var(--lp-gold); }
+.lp-dir-search { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 12px; background: var(--lp-card); border: 1px solid var(--lp-line); color: var(--lp-soft); min-width: 240px; flex: 1; max-width: 360px; }
+.lp-dir-search input { border: 0; outline: none; background: transparent; font: inherit; color: var(--lp-ink); width: 100%; }
+.lp-dir-search input::placeholder { color: var(--lp-soft); }
+.lp-dir-count { text-align: center; font-size: 13px; color: var(--lp-soft); margin: 0 0 18px; }
+
+.lp-dir-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.lp-dir-card {
+  display: flex; flex-direction: column; background: var(--lp-card); border: 1px solid var(--lp-line);
+  border-radius: 16px; overflow: hidden; text-decoration: none; color: var(--lp-ink);
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.lp-dir-card:hover { box-shadow: 0 8px 28px rgba(176, 141, 87, 0.18); transform: translateY(-2px); }
+.lp-dir-card-img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--lp-bg-2); }
+.lp-dir-card-ph { display: grid; place-items: center; font-family: var(--font-serif); font-size: 40px; color: var(--lp-gold); }
+.lp-dir-card-body { padding: 14px 16px 16px; display: grid; gap: 6px; }
+.lp-dir-card-body h3 { font-family: var(--font-serif); font-size: 18px; margin: 2px 0 0; color: var(--lp-ink); }
+.lp-dir-card-tag { font-size: 13.5px; line-height: 1.45; color: var(--lp-soft); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lp-dir-card-firm { font-size: 12.5px; color: var(--lp-gold); margin: 0; }
+.lp-dir-card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.lp-dir-card-loc { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--lp-soft); margin: 2px 0 0; }
+
+.lp-dir-empty { text-align: center; color: var(--lp-soft); padding: 48px 0; display: grid; gap: 16px; justify-items: center; }
+.lp-dir-more { text-align: center; margin-top: 26px; }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Faz mac-111: CORPORATE /k overlay — full-bleed (cover_path) parallax hero + richer team
+   section. ALL rules scoped under .lp-corp / .lp-corp-* so /v (personal mentor) is untouched.
+   Reuses the warm --lp-* tokens. Scroll-reveal of sections uses the shared <Reveal> (.mk-reveal).
+   ─────────────────────────────────────────────────────────────────────────── */
+.lp-corp-hero {
+  position: relative; min-height: clamp(440px, 78vh, 720px); display: grid; place-items: center;
+  background-color: var(--lp-bg-2); background-size: cover; background-position: center;
+  padding: 64px 22px; text-align: center;
+}
+.lp-corp-hero--photo { background-attachment: fixed; }
+/* Faz mac-112: cover'sız /v fallback'i kompakt/samimi tut (full-bleed cover min-height'ı sadece foto için). */
+.lp-corp-hero:not(.lp-corp-hero--photo) { min-height: auto; padding: 56px 22px 40px; }
+.lp-corp-hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40, 30, 20, 0.28), rgba(28, 20, 12, 0.62)); }
+.lp-corp-hero-inner { position: relative; z-index: 1; max-width: 680px; display: grid; gap: 14px; justify-items: center; }
+/* On a cover photo ALL hero text goes white (eyebrow too — gold-soft fails WCAG on light covers)
+   + a text-shadow hardens it against bright/busy imagery regardless of the scrim band. */
+.lp-corp-hero--photo .lp-name,
+.lp-corp-hero--photo .lp-headline,
+.lp-corp-hero--photo .lp-eyebrow { color: #fff; }
+.lp-corp-hero--photo .lp-corp-hero-inner { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+.lp-corp-hero--photo .lp-proof,
+.lp-corp-hero--photo .lp-corp-loc { color: rgba(255, 255, 255, 0.92); }
+.lp-corp-hero--photo .lp-portrait { box-shadow: 0 6px 30px rgba(0, 0, 0, 0.4); }
+/* The secondary ghost CTA is dark-ink by default → unreadable over a photo; make it light. */
+.lp-corp-hero--photo .lp-btn-ghost { color: #fff; border-color: rgba(255, 255, 255, 0.7); text-shadow: none; }
+.lp-corp-hero--photo .lp-btn-ghost:hover { background: rgba(255, 255, 255, 0.16); border-color: #fff; color: #fff; }
+/* Faz mac-112: /v danışman hero'su firma cover'ı üstünde — bio + uzmanlık çipleri foto üstünde okunur kalsın. */
+.lp-corp-hero--photo .lp-sub { color: rgba(255, 255, 255, 0.92); }
+.lp-corp-hero--photo .lp-tag { background: rgba(255, 255, 255, 0.92); border-color: transparent; color: var(--lp-ink); text-shadow: none; }
+/* Ekip üyesi → firmanın kurumsal sayfasına dönüş linki (organizasyon bağı). */
+.lp-corp-firmlink { color: var(--lp-gold); font-weight: 600; font-size: 14px; text-decoration: none; }
+.lp-corp-firmlink:hover { text-decoration: underline; }
+.lp-corp-loc { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; color: var(--lp-soft); margin: 0; }
+.lp-corp-scrolllink { margin-top: 6px; color: var(--lp-gold); font-weight: 600; font-size: 14px; text-decoration: none; }
+.lp-corp-hero--photo .lp-corp-scrolllink { color: #fff; }
+.lp-corp-scrolllink:hover { text-decoration: underline; }
+.lp-corp .lp-team { grid-template-columns: repeat(auto-fit, minmax(220px, 260px)); gap: 18px; }
+.lp-corp .lp-member:hover { box-shadow: 0 10px 32px rgba(176, 141, 87, 0.22); }
+.lp-corp-team-cta { margin: 30px auto 0; max-width: 560px; text-align: center; background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 18px; padding: 24px 22px; display: grid; gap: 8px; justify-items: center; }
+.lp-corp-team-cta h3 { font-family: var(--font-serif); font-size: 20px; color: var(--lp-ink); margin: 0; }
+.lp-corp-team-cta p { font-size: 14.5px; color: var(--lp-soft); margin: 0 0 6px; }
+.lp-corp .lp-section, .lp-corp .lp-band { padding-top: 56px; padding-bottom: 56px; }
+@media (max-width: 820px), (pointer: coarse) { .lp-corp-hero--photo { background-attachment: scroll; } }
+@media (prefers-reduced-motion: reduce) { .lp-corp-hero--photo { background-attachment: scroll; } }
+
+/* ── Faz mac-129: premium landing structure (stats band · services grid · about 2-col · eyebrow) ── */
+.lp-corp-hero-inner .lp-logo { width: 84px; height: 84px; }       /* demote hero logo (was big square) */
+.lp-eyebrow-dark { color: var(--lp-gold); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; font-weight: 600; }
+.lp-h2-left { text-align: left; }
+
+/* Stats counter band — full-width, out of the hero */
+.lp-corp-stats { background: var(--lp-bg-2); border-block: 1px solid var(--lp-line); padding: 44px 22px; }
+.lp-stats-grid { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; text-align: center; }
+@media (max-width: 720px) { .lp-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 26px 12px; } }
+.lp-stat-value { font-family: var(--font-serif); font-size: clamp(28px, 5vw, 46px); color: var(--lp-gold); line-height: 1; }
+.lp-stat-label { margin-top: 8px; font-size: 13px; color: var(--lp-soft); letter-spacing: 0.3px; }
+
+/* Hizmetlerimiz grid */
+.lp-svc-grid { max-width: 1080px; margin: 22px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.lp-svc-card { background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 16px; padding: 22px 20px; transition: box-shadow .2s ease, transform .2s ease; }
+.lp-svc-card:hover { box-shadow: 0 10px 30px rgba(176, 141, 87, 0.16); transform: translateY(-2px); }
+.lp-svc-icon { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 12px; background: rgba(176, 141, 87, 0.12); color: var(--lp-gold); margin-bottom: 12px; }
+.lp-svc-card h3 { font-family: var(--font-serif); font-size: 18px; color: var(--lp-ink); margin: 0 0 6px; }
+.lp-svc-card p { font-size: 14px; color: var(--lp-soft); line-height: 1.55; margin: 0; }
+
+/* About — 2 columns (text + image); overrides .lp-band's 680px child cap */
+.lp-about .lp-about-2col { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center; }
+@media (max-width: 760px) { .lp-about .lp-about-2col { grid-template-columns: 1fr; gap: 22px; } }
+.lp-about-text { display: grid; gap: 12px; justify-items: start; }
+.lp-about-text .lp-story { text-align: left; font-style: normal; font-size: clamp(16px, 2.4vw, 19px); }
+.lp-about-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; box-shadow: 0 14px 40px rgba(44, 34, 24, 0.14); }
+.lp-about-cta { margin-top: 6px; }
+
+/* Faz mac-115: ajans ana sayfasında "çalıştığımız firmalar" bandının altındaki dizin linkleri. */
+.lp-home-dirlinks { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+
+/* Faz mac-116: AJANS paneli (app kabuğu — token'lar, warm .lp DEĞİL). Yönetilen firma liste + detay. */
+.agency-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.agency-card { display: block; padding: 16px 18px; text-decoration: none; color: inherit; transition: border-color .12s ease, box-shadow .12s ease; }
+.agency-card:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
+.agency-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.agency-card-head h3 { margin: 0; font-size: 16px; color: var(--text-heading); }
+.agency-card-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 13px; color: var(--text-secondary); align-items: center; }
+.agency-card-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.agency-live { color: var(--success, #1a8f5a); font-weight: 600; }
+.agency-empty { padding: 24px 0; }
+.agency-detail { display: grid; gap: 16px; max-width: 760px; }
+.agency-back { font-size: 13px; }
+.agency-detail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.agency-detail-head h1 { margin: 0; font-size: 24px; }
+.agency-detail-head .muted { display: inline-flex; align-items: center; gap: 4px; }
+.agency-block { padding: 18px 20px; display: grid; gap: 10px; }
+.agency-block h2 { margin: 0; font-size: 15px; color: var(--text-heading); }
+.agency-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.agency-team-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.agency-note { font-size: 12.5px; }
+.agency-seats { display: grid; gap: 10px; }
+.agency-seats p { margin: 0; }
+
+/* Faz mac-117b: agency impersonation banner (app shell) + firm-detail "Panele Gir". Unmistakable
+   tone, distinct from the billing SubscriptionBanner. */
+.imp-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 16px; padding: 10px 16px; border-radius: 10px;
+  background: #3a2a12; color: #ffe9c7; border: 1px solid #b08d57; font-size: 14px;
+}
+.imp-banner strong { color: #fff; }
+.imp-banner-btn {
+  flex-shrink: 0; cursor: pointer; font-size: 13px; font-weight: 600; padding: 7px 14px;
+  border-radius: 999px; border: 1px solid #d8b277; background: transparent; color: #ffe9c7;
+}
+.imp-banner-btn:hover { background: #b08d57; color: #2a1c0a; }
+.imp-banner-btn:disabled { opacity: 0.6; cursor: default; }
+.agency-detail-actions { margin-left: auto; }
+.agency-enter-hint { font-size: 12.5px; margin-top: -4px; }
+
+.agency-toolbar { margin: 4px 0 18px; }
+
+/* faz-win-76 (#8): Raporlar — Link-tabanlı .site-tabs seçici + yazdırma (print-CSS, PDF dep yok). */
+.site-tabs a { height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 8px 8px 0 0; background: transparent; border: 1px solid transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; }
+.site-tabs a:hover { color: var(--text-primary); }
+.site-tabs a.active { background: var(--bg-card); border-color: var(--border); border-bottom-color: var(--bg-card); color: var(--text-heading); }
+@media print {
+  .sidebar, .page-header-actions, .report-tabs, .drawer-backdrop, .detail-drawer { display: none !important; }
+  .main { padding: 0 !important; overflow: visible !important; }
+  .report-print { border: none !important; box-shadow: none !important; padding: 0 !important; }
+  body { background: #fff !important; }
+}
+
+/* faz-win-79: paylaşılan ay-takvimi (MonthCalendar) — rezervasyon/bakım event çipleri. */
+.monthcal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.monthcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.monthcal-wd { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; padding: 2px 0; }
+.monthcal-cell { min-height: 76px; border: 1px solid var(--border); border-radius: 8px; padding: 4px; background: var(--bg-card); display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.monthcal-cell.monthcal-empty { border: none; background: transparent; }
+.monthcal-cell.today { border-color: var(--accent); }
+.monthcal-day { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.monthcal-ev { font-size: 10.5px; line-height: 1.3; padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.monthcal-ev.danger { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+.monthcal-ev.muted { background: var(--bg-hover); color: var(--text-secondary); }
+.monthcal-more { font-size: 10px; color: var(--text-secondary); padding-left: 4px; }
+@media (max-width: 700px) { .monthcal-cell { min-height: 54px; } .monthcal-ev { font-size: 9px; } }
+/* faz-win-91: interaktif durumlar (yalnız onDayClick/onEventClick verilince .clickable eklenir). */
+.monthcal-cell.clickable { cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+.monthcal-cell.clickable:hover { background: var(--bg-hover); border-color: var(--accent); }
+.monthcal-cell.clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.monthcal-ev { border: 0; font-family: inherit; width: 100%; text-align: left; display: block; cursor: pointer; }
+button.monthcal-ev.clickable:hover { filter: brightness(0.96); }
+button.monthcal-ev:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* faz-win-92: paylaşılan Kanban panosu (components/Kanban.tsx) — HTML5 dnd, token-bazlı. */
+.kanban { display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; padding-bottom: 4px; }
+.kanban-col { flex: 1 1 0; min-width: 240px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.15s ease, background 0.15s ease; }
+.kanban-col.drag-over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel)); }
+.kanban-col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.kanban-col-head.accent { border-bottom-color: var(--accent); }
+.kanban-col-head.danger { border-bottom-color: var(--danger); }
+.kanban-col-head.success { border-bottom-color: var(--success); }
+.kanban-col-title { font-size: 13px; font-weight: 600; color: var(--text-heading); }
+.kanban-col-count { font-size: 11px; font-weight: 700; color: var(--text-secondary); background: var(--bg-hover); border-radius: 999px; padding: 1px 8px; }
+.kanban-cards { display: flex; flex-direction: column; gap: 8px; min-height: 48px; }
+.kanban-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 13px; color: var(--text-primary); }
+.kanban-card.draggable { cursor: grab; }
+.kanban-card.draggable:active { cursor: grabbing; }
+.kanban-card.dragging { opacity: 0.5; }
+.kanban-card.draggable:hover { border-color: var(--accent); }
+.kanban-empty { font-size: 12px; padding: 8px 2px; }
+.kanban-col-foot { margin-top: 2px; }
+@media (max-width: 700px) { .kanban-col { min-width: 200px; } }
+
+/* ── faz-win-116 (EK-A/EK-B): mobil-uygulama kabuğu — app-shell + bottom-nav + hamburger drawer ── */
+/* Token-bazlı (hardcode renk YOK). iOS safe-area için layout.tsx viewportFit:'cover' ŞART. */
+.app-shell { display: flex; flex-direction: column; min-height: 100dvh; max-width: 560px; margin: 0 auto; }
+.app-header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top)); background: var(--bg-card); border-bottom: 1px solid var(--border); }
+.app-header .app-title { flex: 1; min-width: 0; }
+.app-header .app-title h2 { margin: 0; font-size: 18px; line-height: 1.2; }
+.app-header .app-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.app-burger { background: none; border: none; cursor: pointer; color: var(--accent); padding: 8px; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
+.app-burger:hover { background: var(--bg-hover); }
+.app-content { flex: 1; padding: 16px; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; max-width: 560px; margin: 0 auto; background: var(--bg-card); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+.bottom-nav-item { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 11px; position: relative; }
+.bottom-nav-item.active { color: var(--accent); }
+.bottom-nav-item .bn-badge { position: absolute; top: 6px; left: 50%; transform: translateX(4px); background: var(--danger); color: #fff; font-size: 9px; min-width: 15px; height: 15px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; padding: 0 3px; }
+.app-drawer-backdrop { position: fixed; inset: 0; z-index: 1290; background: rgba(0,0,0,.4); }
+.app-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1300; width: min(86vw, 360px); background: var(--bg-card); border-left: 1px solid var(--border); padding: 16px; padding-top: calc(16px + env(safe-area-inset-top)); overflow-y: auto; box-shadow: -4px 0 16px rgba(0,0,0,.25); }
+.app-drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+/* faz-win-125 (#3): explicit color — button UA-default `buttontext` (siyah) yerine tema token; koyu temada label görünür. */
+.app-drawer-item { text-align: left; cursor: pointer; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); border-radius: 10px; padding: 12px; }
+.app-drawer-item strong { color: var(--text-heading); }
+.app-drawer-item.active { border-color: var(--accent); }

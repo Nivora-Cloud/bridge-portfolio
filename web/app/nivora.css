@@ -1,0 +1,389 @@
+/* ============================================================================
+   Nivora bridge — parent-brand tokens + portfolio (.nv-*) layer.
+   Loaded AFTER globals.css (the reused family design system), so these rules win.
+   Green (--nv) is the Nivora parent signature; each product card carries its own
+   accent via inline --pa / --pa-d (dark variants referenced directly in [data-theme=dark]
+   rules, because inline custom properties can't be re-pointed from a stylesheet).
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --nv: #2f6b4f;
+  --nv-hover: #285c44;
+  /* Constellation "bağ dokusu" — light zeminde ~3.8:1 (border-medium görünmezdi). */
+  --nv-line: #4f8267;
+}
+[data-theme="dark"] {
+  --nv: #62b48a;
+  --nv-hover: #54a078;
+  /* Dark'ta sakin muted yeşil (~3.9:1) — parlak yeşil gürültü yapardı. */
+  --nv-line: #5a7d68;
+}
+
+/* Smooth in-page scrolling for the nav anchors (respects reduced-motion). */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+#products, #approach, #why { scroll-margin-top: 90px; }
+
+/* Hero: amber third orb + green→terracotta rotating word gradient. */
+.nv-orb-amber {
+  background: radial-gradient(circle, color-mix(in srgb, #d9a441 45%, transparent), transparent 70%);
+}
+.mk-word {
+  background-image: linear-gradient(90deg, var(--nv), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+/* Hero rotating word — CLS-free: invisible spacer (longest word, same .mk-word
+   metrics) reserves the width; the active word is absolutely centered over it so
+   the h1 never reflows as words cycle. */
+.mk-word-slot { position: relative; display: inline-block; text-align: center; }
+.mk-word-spacer { visibility: hidden; }
+.mk-word-active { position: absolute; left: 0; right: 0; }
+.mk-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.mk-hero.mk-hero-lg { padding-bottom: 48px; }
+
+/* Green-tinted variants of family bits used in a "parent" context. */
+.mk-badge.nv-badge-green {
+  color: var(--nv);
+  background: color-mix(in srgb, var(--nv) 12%, transparent);
+  border-color: color-mix(in srgb, var(--nv) 30%, transparent);
+}
+.nv-feature-icon-green {
+  background: color-mix(in srgb, var(--nv) 14%, transparent) !important;
+  color: var(--nv) !important;
+}
+.nv-quote-green { border-left-color: var(--nv); }
+
+/* Final CTA — lift text above the orbs (globals only lifts the first sibling). */
+.mk-final > h2,
+.mk-final > p,
+.mk-final > a,
+.mk-final > .mk-hero-cta { position: relative; z-index: 1; }
+
+/* ── Hero constellation — the "one structure" thesis image ─────────────────── */
+.nv-hero-visual { position: relative; z-index: 1; margin: 40px auto 0; padding: 0 24px; }
+.nv-constellation {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+}
+.nv-constellation-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nv-constellation-lines line {
+  stroke: var(--nv-line);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 5;
+  opacity: 1; /* light'ı silen faktördü; renk zaten iki temada kontrastlı */
+  vector-effect: non-scaling-stroke;
+}
+.nv-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--pa);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+[data-theme="dark"] .nv-node { color: var(--pa-d); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.nv-node-hub {
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  color: var(--nv);
+  border-color: color-mix(in srgb, var(--nv) 40%, var(--border));
+  background: color-mix(in srgb, var(--nv) 8%, var(--bg-card));
+}
+/* Product nodes are links (open the live product); hub + lines stay decorative.
+   Hover/focus lifts the node and rings it in the product accent. */
+.nv-node-link {
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.nv-node-link:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  border-color: var(--pa);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--pa) 30%, transparent);
+}
+[data-theme="dark"] .nv-node-link:hover {
+  border-color: var(--pa-d);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--pa-d) 34%, transparent);
+}
+.nv-node-link:focus-visible { outline: 2px solid var(--pa); outline-offset: 3px; }
+[data-theme="dark"] .nv-node-link:focus-visible { outline-color: var(--pa-d); }
+@media (prefers-reduced-motion: reduce) {
+  .nv-node-link:hover { transform: translate(-50%, -50%); }
+}
+
+/* ── "One structure" band diagram ─────────────────────────────────────────── */
+.nv-points { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.nv-points li { position: relative; padding-left: 24px; font-size: 14.5px; color: var(--text-primary); line-height: 1.5; }
+.nv-points li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: var(--nv); font-weight: 800; }
+.nv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--nv) 5%, var(--bg-card));
+}
+.nv-stack-core { font-family: var(--font-serif); font-size: 15px; font-weight: 700; color: var(--nv); text-align: center; }
+.nv-stack-layers { display: grid; gap: 8px; }
+.nv-stack-layer {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-primary);
+  padding: 9px;
+  border-radius: 10px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+}
+.nv-stack-flow { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.nv-stack-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  color: var(--pa);
+  background: color-mix(in srgb, var(--pa) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pa) 22%, transparent);
+}
+[data-theme="dark"] .nv-stack-mark {
+  color: var(--pa-d);
+  background: color-mix(in srgb, var(--pa-d) 15%, transparent);
+  border-color: color-mix(in srgb, var(--pa-d) 26%, transparent);
+}
+
+/* ── Products grid + card (the centerpiece) ───────────────────────────────── */
+.nv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.nv-grid > .mk-reveal { display: flex; }
+@media (max-width: 1040px) { .nv-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .nv-grid { grid-template-columns: 1fr; } }
+.nv-grid-caption { text-align: center; font-size: 13.5px; color: var(--text-secondary); margin: 26px 0 0; }
+
+/* Sector-selector chips — filter the grid by industry; click scrolls to + spotlights
+   the matching card (others dim via .nv-dim, never hidden). "Tümü" has no --pa so it
+   falls back to the Nivora green. */
+.nv-sectors { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 26px; max-width: 1120px; }
+.nv-sector {
+  font: inherit; font-size: 13px; font-weight: 600;
+  padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  color: var(--text-secondary); background: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.nv-sector:hover { color: var(--pa, var(--nv)); border-color: var(--pa, var(--nv)); }
+.nv-sector.is-active {
+  color: var(--pa, var(--nv));
+  border-color: var(--pa, var(--nv));
+  background: color-mix(in srgb, var(--pa, var(--nv)) 10%, var(--bg-card));
+}
+.nv-sector:focus-visible { outline: 2px solid var(--pa, var(--nv)); outline-offset: 2px; }
+[data-theme="dark"] .nv-sector:hover,
+[data-theme="dark"] .nv-sector.is-active { color: var(--pa-d, var(--nv)); border-color: var(--pa-d, var(--nv)); }
+[data-theme="dark"] .nv-sector.is-active { background: color-mix(in srgb, var(--pa-d, var(--nv)) 12%, var(--bg-card)); }
+
+.nv-dim { opacity: 0.42; transition: opacity 0.25s ease; }
+
+/* Principles / manifesto (Why bloğunda tek blok). */
+.nv-principles { margin-top: 16px; }
+.nv-principles-title { font-size: 14px; font-weight: 700; color: var(--text-heading); margin: 22px 0 0; }
+.nv-principles-note { font-size: 13px; line-height: 1.55; color: var(--text-secondary); margin: 14px 0 0; font-style: italic; }
+
+/* Process band — numbered steps (fresh "how we work", not the old sameness copy). */
+.nv-process { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0; margin: 0 auto 34px; max-width: 1040px; }
+.nv-process-step {
+  display: flex; align-items: center; gap: 10px; flex: 1 1 210px; min-width: 200px;
+  padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--nv) 4%, var(--bg-card));
+  font-size: 13.5px; line-height: 1.45; color: var(--text-primary);
+}
+.nv-process-num {
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 700;
+  color: var(--nv); background: color-mix(in srgb, var(--nv) 14%, transparent);
+}
+
+/* FAQ — native details/summary accordion (JS-free). */
+.nv-faq { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+.nv-faq-item { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); overflow: hidden; }
+.nv-faq-item summary {
+  cursor: pointer; list-style: none; padding: 15px 18px;
+  font-size: 15px; font-weight: 600; color: var(--text-heading);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.nv-faq-item summary::-webkit-details-marker { display: none; }
+.nv-faq-item summary::after { content: "+"; font-size: 20px; color: var(--nv); line-height: 1; }
+.nv-faq-item[open] summary::after { content: "\2212"; }
+.nv-faq-item summary:focus-visible { outline: 2px solid var(--nv); outline-offset: -2px; }
+.nv-faq-item p { margin: 0; padding: 0 18px 16px; font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+
+.nv-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-card);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.nv-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--pa);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--pa) 16%, transparent);
+}
+[data-theme="dark"] .nv-card:hover {
+  border-color: var(--pa-d);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--pa-d) 22%, transparent);
+}
+.nv-card:focus-visible { outline: 2px solid var(--pa); outline-offset: 2px; }
+[data-theme="dark"] .nv-card:focus-visible { outline-color: var(--pa-d); }
+
+.nv-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.nv-card-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--pa);
+  background: color-mix(in srgb, var(--pa) 13%, transparent);
+}
+[data-theme="dark"] .nv-card-mark { color: var(--pa-d); background: color-mix(in srgb, var(--pa-d) 15%, transparent); }
+.nv-status {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.nv-status-live { color: var(--success); background: var(--success-bg); }
+.nv-status-soon { color: var(--warning); background: var(--warning-bg); }
+.nv-card-cat { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; }
+.nv-card-name { font-size: 18px; font-weight: 700; color: var(--text-heading); margin-bottom: 7px; }
+.nv-card-desc { font-size: 14px; line-height: 1.55; color: var(--text-secondary); margin: 0 0 12px; }
+/* Scannable per-product feature tags — accent-tinted pills; give each card a
+   distinct at-a-glance fingerprint alongside the prose tagline. */
+.nv-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.nv-card-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pa);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pa) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pa) 20%, transparent);
+  white-space: nowrap;
+}
+[data-theme="dark"] .nv-card-tag {
+  color: var(--pa-d);
+  background: color-mix(in srgb, var(--pa-d) 12%, transparent);
+  border-color: color-mix(in srgb, var(--pa-d) 24%, transparent);
+}
+.nv-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.nv-card-domain { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-secondary); }
+.nv-card-open {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+  transition: color 0.2s ease;
+}
+.nv-card:hover .nv-card-open { color: var(--pa); }
+[data-theme="dark"] .nv-card:hover .nv-card-open { color: var(--pa-d); }
+.nv-card-arrow { color: var(--text-secondary); transition: transform 0.2s ease, color 0.2s ease; }
+.nv-card:hover .nv-card-arrow { color: var(--pa); transform: translate(2px, -2px); }
+[data-theme="dark"] .nv-card:hover .nv-card-arrow { color: var(--pa-d); }
+
+/* Team — named founders with direct contact (initials avatar until real photos). */
+.nv-team { display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 760px; margin: 0 auto; }
+.nv-team-lead-row { display: flex; justify-content: center; width: 100%; }
+.nv-team-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; width: 100%; }
+.nv-team-card { flex: 1 1 300px; max-width: 360px; text-align: center; padding: 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-card); }
+.nv-team-lead-row .nv-team-card { flex: 0 1 360px; }
+.nv-team-avatar {
+  width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 700; color: var(--nv);
+  background: color-mix(in srgb, var(--nv) 12%, transparent);
+}
+.nv-team-name { font-size: 16px; font-weight: 700; color: var(--text-heading); }
+.nv-team-role { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+.nv-team-links { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.nv-team-links a { font-size: 13.5px; color: var(--nv); text-decoration: none; }
+.nv-team-links a:hover { text-decoration: underline; }
+
+/* "Soon" (unbuilt) product card — non-interactive: no hover-lift, default cursor,
+   slightly muted; "Yakında" status badge carries the message. */
+.nv-card-soon { cursor: default; }
+.nv-card-soon:hover {
+  transform: none;
+  border-color: var(--border);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+[data-theme="dark"] .nv-card-soon:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.mk-footer-soon { color: var(--text-secondary); opacity: 0.72; }
+.nv-compare-soon { color: var(--text-secondary); font-size: 12.5px; }
+
+/* Products-at-a-glance comparison — facts only; horizontal scroll on small screens. */
+.nv-compare-wrap { max-width: 1000px; margin: 0 auto; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.nv-compare { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+.nv-compare th, .nv-compare td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.nv-compare th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); font-weight: 700; }
+.nv-compare-name { font-weight: 700; color: var(--text-heading); }
+.nv-compare tr:last-child td { border-bottom: none; }
+.nv-compare-link { display: inline-flex; align-items: center; gap: 4px; color: var(--nv); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nv-compare-link:hover { text-decoration: underline; }
+
+/* Skip-to-content — visible only on keyboard focus. */
+.mk-skip {
+  position: absolute; left: -9999px; top: 0; z-index: 200;
+  padding: 10px 16px; border-radius: 0 0 10px 0;
+  background: var(--nv); color: #fff; font-weight: 600; text-decoration: none;
+}
+.mk-skip:focus { left: 0; }
+
+/* ── 404 ──────────────────────────────────────────────────────────────────── */
+.nv-notfound { text-align: center; padding: 120px 24px; }
+.nv-notfound h1 { font-family: var(--font-serif); font-size: 72px; color: var(--text-heading); margin: 0 0 8px; }
+.nv-notfound p { color: var(--text-secondary); margin: 0 0 24px; }
+
+/* ── Small-screen tuning ──────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .nv-node { width: 52px; height: 52px; }
+  .nv-node-hub { width: 70px; height: 70px; }
+}
